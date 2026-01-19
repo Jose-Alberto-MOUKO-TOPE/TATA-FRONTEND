@@ -1,0 +1,40 @@
+/* src/app/pages/user/user-dashboard/user-dashboard.component.css */
+.notification-item {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+  background-color: #f8f9fa !important;
+}
+
+.avatar-circle {
+  font-weight: bold;
+}
+
+.card {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: none;
+}
+
+.card-title {
+  color: #333;
+  font-weight: 600;
+}
+
+.nav-link {
+  color: #495057;
+  padding: 10px 15px;
+  border-radius: 5px;
+  margin-bottom: 5px;
+}
+
+.nav-link:hover {
+  background-color: #f8f9fa;
+  color: #0d6efd;
+}
+
+.nav-link.active {
+  background-color: #0d6efd;
+  color: white;
+}

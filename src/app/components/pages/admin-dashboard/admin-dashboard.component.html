@@ -1,0 +1,873 @@
+<div class="container-fluid py-4">
+  <!-- Header del Dashboard -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="fw-bold">Panel de Administración</h1>
+          <p class="text-muted mb-0">Gestión completa de la plataforma TATA E-Commerce</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-danger">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            {{ estadisticas.productosPendientes + estadisticas.categoriasPendientes }} pendientes
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pestañas de navegación -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <ul class="nav nav-tabs" style="border-bottom: 0;">
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'estadisticas'"
+                (click)="cambiarTab('estadisticas')"
+              >
+                <i class="bi bi-speedometer2 me-2"></i>
+                Estadísticas
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'productos'"
+                (click)="cambiarTab('productos')"
+              >
+                <i class="bi bi-box-seam me-2"></i>
+                Productos
+                @if (estadisticas.productosPendientes > 0) {
+                  <span class="badge bg-danger ms-2">{{ estadisticas.productosPendientes }}</span>
+                }
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'categorias'"
+                (click)="cambiarTab('categorias')"
+              >
+                <i class="bi bi-tags me-2"></i>
+                Categorías
+                @if (estadisticas.categoriasPendientes > 0) {
+                  <span class="badge bg-danger ms-2">{{ estadisticas.categoriasPendientes }}</span>
+                }
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'slots'"
+                (click)="cambiarTab('slots')"
+              >
+                <i class="bi bi-grid-3x3 me-2"></i>
+                Slots
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'vendedores'"
+                (click)="cambiarTab('vendedores')"
+              >
+                <i class="bi bi-people me-2"></i>
+                Vendedores
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido según pestaña activa -->
+  <div class="row">
+    <div class="col-12">
+      @if (loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+        </div>
+      } @else {
+        <!-- Pestaña: Estadísticas -->
+        @if (activeTab === 'estadisticas') {
+          <div class="row">
+            <!-- Tarjetas de estadísticas -->
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-primary border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Usuarios Totales</h6>
+                      <h3 class="fw-bold">{{ estadisticas.totalUsuarios }}</h3>
+                    </div>
+                    <div class="avatar bg-primary text-white rounded-circle p-3">
+                      <i class="bi bi-people fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <div class="row">
+                      <div class="col-6">
+                        <small class="text-muted d-block">Vendedores</small>
+                        <span class="fw-semibold">{{ estadisticas.totalVendedores }}</span>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">Clientes</small>
+                        <span class="fw-semibold">{{ estadisticas.totalClientes }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-success border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Productos Totales</h6>
+                      <h3 class="fw-bold">{{ estadisticas.totalProductos }}</h3>
+                    </div>
+                    <div class="avatar bg-success text-white rounded-circle p-3">
+                      <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    @if (estadisticas.productosPendientes > 0) {
+                      <div class="alert alert-warning py-1 mb-0">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        {{ estadisticas.productosPendientes }} pendientes de revisión
+                      </div>
+                    } @else {
+                      <div class="alert alert-success py-1 mb-0">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Todos los productos revisados
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-info border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Ventas Totales</h6>
+                      <h3 class="fw-bold">{{ estadisticas.ventasTotales }}</h3>
+                    </div>
+                    <div class="avatar bg-info text-white rounded-circle p-3">
+                      <i class="bi bi-cart-check fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <small class="text-muted">Ingresos plataforma</small>
+                    <h5 class="fw-bold text-info mb-0">
+                      {{ estadisticas.ingresosPlataforma | currency:'EUR':'symbol' }}
+                    </h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-warning border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Slots Configurados</h6>
+                      <h3 class="fw-bold">{{ estadisticas.slotsConfigurados }}</h3>
+                    </div>
+                    <div class="avatar bg-warning text-white rounded-circle p-3">
+                      <i class="bi bi-grid-3x3 fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    @if (estadisticas.categoriasPendientes > 0) {
+                      <div class="alert alert-danger py-1 mb-0">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ estadisticas.categoriasPendientes }} categorías pendientes
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actividad reciente -->
+            <div class="col-12 mb-4">
+              <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                  <h5 class="mb-0">Actividad Reciente</h5>
+                  <small class="text-muted">Últimas 24 horas</small>
+                </div>
+                <div class="card-body">
+                  <div class="timeline">
+                    <div class="timeline-item">
+                      <div class="timeline-marker bg-success"></div>
+                      <div class="timeline-content">
+                        <h6 class="fw-semibold">Producto aprobado</h6>
+                        <p class="text-muted mb-0">"iPhone 13 Pro" aprobado para el vendedor Carlos Ruiz</p>
+                        <small class="text-muted">Hace 2 horas</small>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-marker bg-primary"></div>
+                      <div class="timeline-content">
+                        <h6 class="fw-semibold">Nuevo vendedor registrado</h6>
+                        <p class="text-muted mb-0">Ana Torres se ha registrado como vendedor</p>
+                        <small class="text-muted">Hace 5 horas</small>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-marker bg-warning"></div>
+                      <div class="timeline-content">
+                        <h6 class="fw-semibold">Categoría solicitada</h6>
+                        <p class="text-muted mb-0">Nueva categoría "Instrumentos Musicales" solicitada</p>
+                        <small class="text-muted">Hace 8 horas</small>
+                      </div>
+                    </div>
+                    <div class="timeline-item">
+                      <div class="timeline-marker bg-info"></div>
+                      <div class="timeline-content">
+                        <h6 class="fw-semibold">Slots actualizados</h6>
+                        <p class="text-muted mb-0">Slots de "Electrónica" incrementados a 15</p>
+                        <small class="text-muted">Hace 1 día</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Pestaña: Productos Pendientes -->
+        @if (activeTab === 'productos') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-0">Productos Pendientes de Aprobación</h5>
+                <p class="text-muted small mb-0">
+                  Revisa y aprueba o rechaza productos creados por vendedores
+                </p>
+              </div>
+              <span class="badge bg-primary">
+                {{ productosPendientes.length }} productos pendientes
+              </span>
+            </div>
+
+            @if (productosPendientes.length === 0) {
+              <div class="text-center py-5">
+                <div class="display-1 text-success mb-3">
+                  <i class="bi bi-check-circle"></i>
+                </div>
+                <h4>No hay productos pendientes</h4>
+                <p class="text-muted mb-4">
+                  Todos los productos han sido revisados y aprobados/rechazados
+                </p>
+              </div>
+            } @else {
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Vendedor</th>
+                      <th>Categoría</th>
+                      <th>Precio</th>
+                      <th>Fecha</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (producto of productosPendientes; track producto.id) {
+                      <tr>
+                        <td>
+                          <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                              <div class="bg-light rounded p-2 me-3">
+                                <i class="bi bi-box-seam text-primary"></i>
+                              </div>
+                            </div>
+                            <div class="flex-grow-1">
+                              <h6 class="mb-0">{{ producto.nombre }}</h6>
+                              <small class="text-muted">{{ producto.descripcion | slice:0:60 }}...</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div>
+                            <strong>{{ producto.vendedor }}</strong>
+                            <div class="small text-muted">ID: {{ producto.vendedorId }}</div>
+                          </div>
+                        </td>
+                        <td>
+                          <span class="badge bg-secondary">{{ producto.categoria }}</span>
+                        </td>
+                        <td>
+                          <strong class="text-primary">{{ producto.precio | currency:'EUR':'symbol' }}</strong>
+                        </td>
+                        <td>
+                          <small class="text-muted">{{ producto.fechaCreacion | date:'dd/MM/yyyy' }}</small>
+                        </td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button
+                              class="btn btn-outline-primary"
+                              (click)="revisarProducto(producto)"
+                            >
+                              <i class="bi bi-eye me-1"></i>
+                              Revisar
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Pestaña: Categorías Pendientes -->
+        @if (activeTab === 'categorias') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-0">Categorías Pendientes de Aprobación</h5>
+                <p class="text-muted small mb-0">
+                  Revisa y aprueba o rechaza nuevas categorías solicitadas
+                </p>
+              </div>
+              <span class="badge bg-primary">
+                {{ categoriasPendientes.length }} categorías pendientes
+              </span>
+            </div>
+
+            @if (categoriasPendientes.length === 0) {
+              <div class="text-center py-5">
+                <div class="display-1 text-success mb-3">
+                  <i class="bi bi-check-circle"></i>
+                </div>
+                <h4>No hay categorías pendientes</h4>
+                <p class="text-muted mb-4">
+                  Todas las categorías han sido revisadas
+                </p>
+              </div>
+            } @else {
+              <div class="row p-4">
+                @for (categoria of categoriasPendientes; track categoria.id) {
+                  <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                      <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                          <h5 class="card-title fw-bold mb-0">{{ categoria.nombre }}</h5>
+                          <span class="badge bg-warning">Pendiente</span>
+                        </div>
+
+                        <p class="text-muted small mb-4">{{ categoria.descripcion }}</p>
+
+                        <div class="mb-3">
+                          <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Solicitante:</span>
+                            <span class="fw-semibold">{{ categoria.creador }}</span>
+                          </div>
+                          <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Fecha solicitud:</span>
+                            <span class="fw-semibold">{{ categoria.fechaSolicitud | date:'dd/MM/yyyy' }}</span>
+                          </div>
+                          <div class="d-flex justify-content-between small text-muted">
+                            <span>Slots recomendados:</span>
+                            <span class="badge bg-info">{{ categoria.slotsRecomendados }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="card-footer bg-white border-0 pt-0">
+                        <button
+                          class="btn btn-primary w-100"
+                          (click)="revisarCategoria(categoria)"
+                        >
+                          <i class="bi bi-search me-2"></i>
+                          Revisar Categoría
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Pestaña: Configuración de Slots -->
+        @if (activeTab === 'slots') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Configuración de Slots por Categoría</h5>
+              <p class="text-muted small mb-0">
+                Controla cuántos artículos pueden publicar los vendedores por categoría
+              </p>
+            </div>
+
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>Categoría</th>
+                      <th>Slots Totales</th>
+                      <th>Slots Usados</th>
+                      <th>Slots Disponibles</th>
+                      <th>Uso</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (slot of slotsConfig; track slot.categoriaId) {
+                      <tr>
+                        <td>
+                          <strong>{{ slot.categoria }}</strong>
+                        </td>
+                        <td>
+                          <span class="badge bg-secondary">{{ slot.slotsActuales }}</span>
+                        </td>
+                        <td>
+                          <span class="badge bg-info">{{ slot.slotsUsados }}</span>
+                        </td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                            'bg-success': slot.slotsDisponibles > 2,
+                            'bg-warning': slot.slotsDisponibles > 0 && slot.slotsDisponibles <= 2,
+                            'bg-danger': slot.slotsDisponibles === 0
+                          }">
+                            {{ slot.slotsDisponibles }}
+                          </span>
+                        </td>
+                        <td style="width: 200px;">
+                          <div class="progress" style="height: 8px;">
+                            <div
+                              class="progress-bar"
+                              [ngClass]="{
+                                'bg-success': (slot.slotsUsados / slot.slotsActuales) < 0.7,
+                                'bg-warning': (slot.slotsUsados / slot.slotsActuales) >= 0.7 && (slot.slotsUsados / slot.slotsActuales) < 0.9,
+                                'bg-danger': (slot.slotsUsados / slot.slotsActuales) >= 0.9
+                              }"
+                              [style.width]="(slot.slotsUsados / slot.slotsActuales * 100) + '%'"
+                            ></div>
+                          </div>
+                          <small class="text-muted">
+                            {{ (slot.slotsUsados / slot.slotsActuales * 100) | number:'1.0-0' }}% usado
+                          </small>
+                        </td>
+                        <td>
+                          <button
+                            class="btn btn-outline-primary btn-sm"
+                            (click)="editarSlots(slot)"
+                          >
+                            <i class="bi bi-pencil"></i>
+                            Editar
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="mt-4">
+                <div class="alert alert-info">
+                  <h6 class="alert-heading">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Información sobre slots
+                  </h6>
+                  <ul class="mb-0">
+                    <li><strong>Slots Totales:</strong> Número máximo de artículos que pueden estar publicados en esta categoría por todos los vendedores</li>
+                    <li><strong>Slots Usados:</strong> Artículos actualmente publicados en esta categoría</li>
+                    <li><strong>Slots Disponibles:</strong> Slots que aún pueden ser utilizados</li>
+                    <li>Cuando un vendedor publica un artículo, consume un slot</li>
+                    <li>Cuando un artículo se vende, se libera el slot automáticamente</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Pestaña: Gestión de Vendedores -->
+        @if (activeTab === 'vendedores') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Gestión de Vendedores</h5>
+              <span class="badge bg-primary">
+                {{ vendedores.length }} vendedores registrados
+              </span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Vendedor</th>
+                    <th>Contacto</th>
+                    <th>Productos</th>
+                    <th>Ventas</th>
+                    <th>Rating</th>
+                    <th>Estado</th>
+                    <th>Registro</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (vendedor of vendedores; track vendedor.id) {
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="flex-shrink-0">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                                 style="width: 40px; height: 40px; font-size: 16px;">
+                              {{ vendedor.nombre.charAt(0) }}
+                            </div>
+                          </div>
+                          <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0">{{ vendedor.nombre }}</h6>
+                            <small class="text-muted">ID: {{ vendedor.id }}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <small class="text-muted">{{ vendedor.email }}</small>
+                      </td>
+                      <td>
+                        <div>
+                          <span class="badge bg-success">{{ vendedor.productosAprobados }} aprobados</span>
+                          @if (vendedor.productosPendientes > 0) {
+                            <span class="badge bg-warning ms-1">{{ vendedor.productosPendientes }} pendientes</span>
+                          }
+                        </div>
+                      </td>
+                      <td>
+                        <strong class="text-primary">{{ vendedor.articulosVendidos }}</strong>
+                        <div class="small text-muted">artículos vendidos</div>
+                      </td>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <i class="bi bi-star-fill text-warning me-1"></i>
+                          <span class="fw-semibold">{{ vendedor.rating }}</span>
+                        </div>
+                      </td>
+                      <td>
+                        @if (vendedor.activo) {
+                          <span class="badge bg-success">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Activo
+                          </span>
+                        } @else {
+                          <span class="badge bg-danger">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Inactivo
+                          </span>
+                        }
+                      </td>
+                      <td>
+                        <small class="text-muted">{{ vendedor.fechaRegistro | date:'dd/MM/yyyy' }}</small>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          <button
+                            class="btn btn-outline-primary"
+                            (click)="gestionarVendedor(vendedor)"
+                          >
+                            <i class="bi bi-gear"></i>
+                          </button>
+                          <button class="btn btn-outline-secondary">
+                            <i class="bi bi-eye"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Modal para revisar producto -->
+@if (mostrarModalProducto && productoSeleccionado) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Revisar Producto</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalProducto()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="fw-semibold">Información del Producto</h6>
+              <p><strong>Nombre:</strong> {{ productoSeleccionado.nombre }}</p>
+              <p><strong>Descripción:</strong> {{ productoSeleccionado.descripcion }}</p>
+              <p><strong>Precio:</strong> {{ productoSeleccionado.precio | currency:'EUR':'symbol' }}</p>
+              <p><strong>Categoría:</strong> <span class="badge bg-secondary">{{ productoSeleccionado.categoria }}</span></p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="fw-semibold">Información del Vendedor</h6>
+              <p><strong>Nombre:</strong> {{ productoSeleccionado.vendedor }}</p>
+              <p><strong>ID Vendedor:</strong> {{ productoSeleccionado.vendedorId }}</p>
+              <p><strong>Fecha creación:</strong> {{ productoSeleccionado.fechaCreacion | date:'dd/MM/yyyy' }}</p>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="form-label fw-semibold">Motivo de rechazo (si aplica)</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Ingresa el motivo si vas a rechazar el producto..."
+              [(ngModel)]="motivoRechazo"
+            ></textarea>
+            <small class="text-muted">Este mensaje se enviará al vendedor si rechazas el producto</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalProducto()">Cancelar</button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="rechazarProducto()"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Rechazar Producto
+          </button>
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="aprobarProducto()"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Aprobar Producto
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal para revisar categoría -->
+@if (mostrarModalCategoria && categoriaSeleccionada) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Revisar Categoría</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalCategoria()"></button>
+        </div>
+        <div class="modal-body">
+          <h6 class="fw-semibold">{{ categoriaSeleccionada.nombre }}</h6>
+          <p class="text-muted">{{ categoriaSeleccionada.descripcion }}</p>
+
+          <div class="mt-3">
+            <p><strong>Solicitante:</strong> {{ categoriaSeleccionada.creador }}</p>
+            <p><strong>Fecha solicitud:</strong> {{ categoriaSeleccionada.fechaSolicitud | date:'dd/MM/yyyy' }}</p>
+            <p><strong>Slots recomendados:</strong> <span class="badge bg-info">{{ categoriaSeleccionada.slotsRecomendados }}</span></p>
+          </div>
+
+          <div class="mt-4">
+            <label class="form-label fw-semibold">Motivo de rechazo (si aplica)</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              placeholder="Ingresa el motivo si vas a rechazar la categoría..."
+              [(ngModel)]="motivoRechazo"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalCategoria()">Cancelar</button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="rechazarCategoria()"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Rechazar
+          </button>
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="aprobarCategoria()"
+            [disabled]="loading"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Aprobar con {{ categoriaSeleccionada.slotsRecomendados }} slots
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal para gestionar vendedor -->
+@if (mostrarModalVendedor && vendedorSeleccionado) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Gestionar Vendedor</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalVendedor()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-center mb-4">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto"
+                 style="width: 80px; height: 80px; font-size: 32px;">
+              {{ vendedorSeleccionado.nombre.charAt(0) }}
+            </div>
+            <h5 class="mt-3">{{ vendedorSeleccionado.nombre }}</h5>
+            <p class="text-muted">{{ vendedorSeleccionado.email }}</p>
+          </div>
+
+          <div class="row text-center">
+            <div class="col-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <h3 class="fw-bold text-primary">{{ vendedorSeleccionado.productosAprobados }}</h3>
+                  <small class="text-muted">Productos aprobados</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <h3 class="fw-bold text-success">{{ vendedorSeleccionado.articulosVendidos }}</h3>
+                  <small class="text-muted">Artículos vendidos</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert" [ngClass]="vendedorSeleccionado.activo ? 'alert-success' : 'alert-danger'">
+            <i class="bi" [class.bi-check-circle]="vendedorSeleccionado.activo" [class.bi-x-circle]="!vendedorSeleccionado.activo"></i>
+            <span class="ms-2">
+              Vendedor actualmente {{ vendedorSeleccionado.activo ? 'ACTIVO' : 'INACTIVO' }}
+            </span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalVendedor()">Cerrar</button>
+          @if (vendedorSeleccionado.activo) {
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="desactivarVendedor()"
+            >
+              <i class="bi bi-x-circle me-1"></i>
+              Desactivar Vendedor
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-success"
+              (click)="activarVendedor()"
+            >
+              <i class="bi bi-check-circle me-1"></i>
+              Activar Vendedor
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal para editar slots -->
+@if (mostrarModalSlots && slotEditando) {
+  <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Slots - {{ slotEditando.categoria }}</h5>
+          <button type="button" class="btn-close" (click)="cerrarModalSlots()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-4">
+            <p class="text-muted">
+              Actualmente hay <strong>{{ slotEditando.slotsUsados }}</strong> slots usados de
+              <strong>{{ slotEditando.slotsActuales }}</strong> totales.
+            </p>
+
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle me-2"></i>
+              Al aumentar los slots totales, se incrementarán los slots disponibles automáticamente.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nuevo total de slots</label>
+            <div class="d-flex align-items-center">
+              <input
+                type="range"
+                class="form-range flex-grow-1 me-3"
+                [(ngModel)]="nuevoSlotValue"
+                [min]="slotEditando.slotsUsados"
+                [max]="50"
+                step="1"
+              >
+              <span class="badge bg-primary fs-6" style="min-width: 60px;">
+                {{ nuevoSlotValue }}
+              </span>
+            </div>
+            <div class="d-flex justify-content-between mt-1">
+              <small class="text-muted">Mínimo: {{ slotEditando.slotsUsados }}</small>
+              <small class="text-muted">Máximo: 50</small>
+            </div>
+          </div>
+
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Importante:</strong> No puedes establecer un número menor a los slots actualmente usados ({{ slotEditando.slotsUsados }})
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModalSlots()">Cancelar</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="guardarSlots()"
+            [disabled]="loading || nuevoSlotValue < slotEditando.slotsUsados"
+          >
+            @if (loading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Guardar Cambios
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

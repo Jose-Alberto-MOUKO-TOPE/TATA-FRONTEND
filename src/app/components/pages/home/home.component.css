@@ -1,0 +1,54 @@
+/* Estilos específicos para Home */
+.hero-section {
+  background: linear-gradient(135deg, var(--bg-gray) 0%, var(--bg-white) 100%);
+  border-radius: 0 0 40px 40px;
+}
+
+.category-card {
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.category-card:hover {
+  transform: translateY(-10px);
+  border-color: var(--primary-blue);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.1);
+}
+
+.category-icon {
+  color: var(--primary-blue);
+}
+
+.product-card {
+  transition: transform 0.3s ease;
+  overflow: hidden;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.product-card img {
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .hero-section {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .display-4 {
+    font-size: 2rem;
+  }
+
+  .category-card, .product-card {
+    margin-bottom: 1rem;
+  }
+}

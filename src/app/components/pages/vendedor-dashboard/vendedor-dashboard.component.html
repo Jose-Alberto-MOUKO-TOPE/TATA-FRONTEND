@@ -1,0 +1,650 @@
+<div class="container-fluid py-4">
+  <!-- Header del Dashboard -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="fw-bold">Panel de Vendedor</h1>
+          <p class="text-muted mb-0">Gestiona tus productos, artículos y slots</p>
+        </div>
+        <button
+          class="btn btn-primary"
+          (click)="mostrarFormulario = !mostrarFormulario"
+        >
+          <i class="bi bi-plus-circle me-2"></i>
+          Nuevo Producto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario para nuevo producto -->
+  @if (mostrarFormulario) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white">
+            <h5 class="mb-0">Crear Nuevo Producto</h5>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="crearProducto()" #productoForm="ngForm">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nombre del producto *</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="nuevoProducto.nombre"
+                    name="nombre"
+                    required
+                    placeholder="Ej: iPhone 13 Pro"
+                  >
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Categoría *</label>
+                  <select
+                    class="form-select"
+                    [(ngModel)]="nuevoProducto.categoria"
+                    name="categoria"
+                    required
+                  >
+                    <option value="">Seleccionar categoría</option>
+                    @for (cat of categorias; track cat) {
+                      <option [value]="cat">{{ cat }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Precio (€) *</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="nuevoProducto.precio"
+                    name="precio"
+                    required
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                  >
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">URL de la imagen</label>
+                  <input
+                    type="url"
+                    class="form-control"
+                    [(ngModel)]="nuevoProducto.imagenUrl"
+                    name="imagenUrl"
+                    placeholder="https://ejemplo.com/imagen.jpg"
+                  >
+                </div>
+
+                <div class="col-12 mb-4">
+                  <label class="form-label">Descripción</label>
+                  <textarea
+                    class="form-control"
+                    [(ngModel)]="nuevoProducto.descripcion"
+                    name="descripcion"
+                    rows="3"
+                    placeholder="Describe tu producto..."
+                  ></textarea>
+                </div>
+
+                <div class="col-12">
+                  <div class="d-flex justify-content-end gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      (click)="mostrarFormulario = false"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      [disabled]="loading || !productoForm.form.valid"
+                    >
+                      @if (loading) {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        Creando...
+                      } @else {
+                        <i class="bi bi-check-circle me-2"></i>
+                        Crear Producto
+                      }
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Pestañas de navegación -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <ul class="nav nav-tabs" style="border-bottom: 0;">
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'estadisticas'"
+                (click)="cambiarTab('estadisticas')"
+              >
+                <i class="bi bi-bar-chart me-2"></i>
+                Estadísticas
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'productos'"
+                (click)="cambiarTab('productos')"
+              >
+                <i class="bi bi-box-seam me-2"></i>
+                Mis Productos
+                <span class="badge bg-primary ms-2">{{ estadisticas.totalProductos }}</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'articulos'"
+                (click)="cambiarTab('articulos')"
+              >
+                <i class="bi bi-tags me-2"></i>
+                Artículos Publicados
+                <span class="badge bg-primary ms-2">{{ estadisticas.totalArticulos }}</span>
+              </button>
+            </li>
+            <li class="nav-item">
+              <button
+                class="nav-link"
+                [class.active]="activeTab === 'slots'"
+                (click)="cambiarTab('slots')"
+              >
+                <i class="bi bi-grid-3x3 me-2"></i>
+                Sistema de Slots
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido según pestaña activa -->
+  <div class="row">
+    <div class="col-12">
+      @if (loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+        </div>
+      } @else {
+        <!-- Pestaña: Estadísticas -->
+        @if (activeTab === 'estadisticas') {
+          <div class="row">
+            <!-- Tarjetas de resumen -->
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-primary border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Productos Totales</h6>
+                      <h3 class="fw-bold">{{ estadisticas.totalProductos }}</h3>
+                    </div>
+                    <div class="avatar bg-primary text-white rounded-circle p-3">
+                      <i class="bi bi-box-seam fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <span class="badge bg-success me-2">
+                      {{ estadisticas.productosAprobados }} Aprobados
+                    </span>
+                    <span class="badge bg-warning me-2">
+                      {{ estadisticas.productosPendientes }} Pendientes
+                    </span>
+                    <span class="badge bg-danger">
+                      {{ estadisticas.productosRechazados }} Rechazados
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-success border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Artículos Publicados</h6>
+                      <h3 class="fw-bold">{{ estadisticas.totalArticulos }}</h3>
+                    </div>
+                    <div class="avatar bg-success text-white rounded-circle p-3">
+                      <i class="bi bi-tags fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <span class="badge bg-success me-2">
+                      {{ estadisticas.articulosDisponibles }} Disponibles
+                    </span>
+                    <span class="badge bg-warning me-2">
+                      {{ estadisticas.articulosVendidos }} Vendidos
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-info border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Slots Disponibles</h6>
+                      <h3 class="fw-bold">{{ estadisticas.slotsDisponibles }}/{{ estadisticas.slotsTotales }}</h3>
+                    </div>
+                    <div class="avatar bg-info text-white rounded-circle p-3">
+                      <i class="bi bi-grid-3x3 fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <div class="progress" style="height: 8px;">
+                      <div
+                        class="progress-bar bg-info"
+                        [style.width]="(estadisticas.slotsUsados / estadisticas.slotsTotales * 100) + '%'"
+                      ></div>
+                    </div>
+                    <small class="text-muted">
+                      {{ estadisticas.slotsUsados }} slots usados
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-start border-warning border-4 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h6 class="text-muted">Ingresos Totales</h6>
+                      <h3 class="fw-bold">{{ estadisticas.ingresosTotales | currency:'EUR':'symbol' }}</h3>
+                    </div>
+                    <div class="avatar bg-warning text-white rounded-circle p-3">
+                      <i class="bi bi-currency-euro fs-4"></i>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <div class="d-flex align-items-center">
+                      <i class="bi bi-star-fill text-warning me-1"></i>
+                      <span class="fw-semibold">{{ estadisticas.ratingPromedio }}</span>
+                      <span class="text-muted ms-2">Rating promedio</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráficos/Info adicional -->
+            <div class="col-12 mb-4">
+              <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                  <h5 class="mb-0">Actividad Reciente</h5>
+                </div>
+                <div class="card-body">
+                  <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <span>Producto "Zapatillas Running" aprobado</span>
+                      </div>
+                      <small class="text-muted">Hace 2 días</small>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <i class="bi bi-cart-check text-primary me-2"></i>
+                        <span>Artículo "iPhone 13 Pro" vendido</span>
+                      </div>
+                      <small class="text-muted">Hace 3 días</small>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <i class="bi bi-x-circle text-danger me-2"></i>
+                        <span>Producto "Laptop Dell XPS" rechazado</span>
+                      </div>
+                      <small class="text-muted">Hace 5 días</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Pestaña: Mis Productos -->
+        @if (activeTab === 'productos') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Mis Productos</h5>
+              <small class="text-muted">
+                {{ productos.length }} productos registrados
+              </small>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Artículos</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (producto of productos; track producto.id) {
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="flex-shrink-0">
+                            <div class="bg-light rounded p-2 me-3">
+                              <i class="bi bi-box-seam text-primary"></i>
+                            </div>
+                          </div>
+                          <div class="flex-grow-1">
+                            <h6 class="mb-0">{{ producto.nombre }}</h6>
+                            <small class="text-muted">{{ producto.descripcion | slice:0:50 }}...</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge bg-secondary">{{ producto.categoria }}</span>
+                      </td>
+                      <td>
+                        <strong class="text-primary">{{ producto.precio | currency:'EUR':'symbol' }}</strong>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="{
+                          'bg-warning': producto.estado === 'PENDIENTE',
+                          'bg-success': producto.estado === 'APROBADO',
+                          'bg-danger': producto.estado === 'RECHAZADO'
+                        }">
+                          {{ producto.estado }}
+                        </span>
+                        @if (producto.motivoRechazo && producto.estado === 'RECHAZADO') {
+                          <div class="small text-danger mt-1">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            {{ producto.motivoRechazo }}
+                          </div>
+                        }
+                      </td>
+                      <td>
+                        <span class="badge bg-info">{{ producto.articulosCount }}</span>
+                      </td>
+                      <td>
+                        <small class="text-muted">{{ producto.fechaCreacion | date:'dd/MM/yyyy' }}</small>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          @if (producto.estado === 'APROBADO') {
+                            <button
+                              class="btn btn-outline-primary"
+                              (click)="publicarArticulo(producto.id)"
+                              title="Publicar artículo"
+                            >
+                              <i class="bi bi-tag"></i>
+                            </button>
+                          }
+                          <button
+                            class="btn btn-outline-secondary"
+                            [routerLink]="['/producto', producto.id]"
+                            title="Ver detalles"
+                          >
+                            <i class="bi bi-eye"></i>
+                          </button>
+                          <button
+                            class="btn btn-outline-danger"
+                            (click)="eliminarProducto(producto.id)"
+                            title="Eliminar"
+                          >
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if (productos.length === 0) {
+              <div class="text-center py-5">
+                <div class="display-1 text-muted mb-3">
+                  <i class="bi bi-box"></i>
+                </div>
+                <h4>No tienes productos registrados</h4>
+                <p class="text-muted mb-4">
+                  Comienza creando tu primer producto para poder publicar artículos
+                </p>
+                <button
+                  class="btn btn-primary"
+                  (click)="mostrarFormulario = true"
+                >
+                  <i class="bi bi-plus-circle me-2"></i>
+                  Crear Primer Producto
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Pestaña: Artículos Publicados -->
+        @if (activeTab === 'articulos') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Artículos Publicados</h5>
+              <small class="text-muted">
+                {{ articulos.length }} artículos publicados
+              </small>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Artículo ID</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Publicado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (articulo of articulos; track articulo.id) {
+                    <tr>
+                      <td>
+                        <code>#ART{{ articulo.id.toString().padStart(4, '0') }}</code>
+                      </td>
+                      <td>
+                        <strong>{{ articulo.productoNombre }}</strong>
+                      </td>
+                      <td>
+                        <span class="badge bg-secondary">{{ articulo.categoria }}</span>
+                      </td>
+                      <td>
+                        <strong class="text-primary">{{ articulo.precioVenta | currency:'EUR':'symbol' }}</strong>
+                      </td>
+                      <td>
+                        <span class="badge" [ngClass]="{
+                          'bg-success': articulo.estado === 'DISPONIBLE',
+                          'bg-warning': articulo.estado === 'RESERVADO',
+                          'bg-info': articulo.estado === 'VENDIDO'
+                        }">
+                          {{ articulo.estado }}
+                        </span>
+                      </td>
+                      <td>
+                        <small class="text-muted">{{ articulo.fechaPublicacion | date:'dd/MM/yyyy' }}</small>
+                      </td>
+                      <td>
+                        <div class="btn-group btn-group-sm">
+                          <button
+                            class="btn btn-outline-secondary"
+                            [routerLink]="['/producto', articulo.id]"
+                          >
+                            <i class="bi bi-eye"></i>
+                          </button>
+                          @if (articulo.estado === 'DISPONIBLE') {
+                            <button class="btn btn-outline-warning">
+                              <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-outline-danger">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if (articulos.length === 0) {
+              <div class="text-center py-5">
+                <div class="display-1 text-muted mb-3">
+                  <i class="bi bi-tags"></i>
+                </div>
+                <h4>No tienes artículos publicados</h4>
+                <p class="text-muted mb-4">
+                  Publica artículos desde tus productos aprobados
+                </p>
+                <button
+                  class="btn btn-primary"
+                  (click)="cambiarTab('productos')"
+                >
+                  <i class="bi bi-arrow-right me-2"></i>
+                  Ver mis productos
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Pestaña: Sistema de Slots -->
+        @if (activeTab === 'slots') {
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">Sistema de Slots por Categoría</h5>
+              <p class="text-muted small mb-0">
+                Los slots controlan cuántos artículos puedes publicar por categoría
+              </p>
+            </div>
+
+            <div class="card-body">
+              <div class="row">
+                @for (slot of slots; track slot.categoria) {
+                  <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                      <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                          <h5 class="card-title fw-bold mb-0">{{ slot.categoria }}</h5>
+                          <span class="badge" [ngClass]="{
+                            'bg-success': slot.slotsDisponibles > 2,
+                            'bg-warning': slot.slotsDisponibles > 0 && slot.slotsDisponibles <= 2,
+                            'bg-danger': slot.slotsDisponibles === 0
+                          }">
+                            {{ slot.slotsDisponibles }} disponibles
+                          </span>
+                        </div>
+
+                        <p class="text-muted small mb-4">
+                          Puedes publicar hasta {{ slot.slotsTotales }} artículos en esta categoría
+                        </p>
+
+                        <!-- Barra de progreso -->
+                        <div class="mb-3">
+                          <div class="d-flex justify-content-between mb-1">
+                            <small>Usados: {{ slot.slotsUsados }}</small>
+                            <small>Total: {{ slot.slotsTotales }}</small>
+                          </div>
+                          <div class="progress" style="height: 10px;">
+                            <div
+                              class="progress-bar"
+                              [ngClass]="{
+                                'bg-success': (slot.slotsUsados / slot.slotsTotales) < 0.7,
+                                'bg-warning': (slot.slotsUsados / slot.slotsTotales) >= 0.7 && (slot.slotsUsados / slot.slotsTotales) < 0.9,
+                                'bg-danger': (slot.slotsUsados / slot.slotsTotales) >= 0.9
+                              }"
+                              [style.width]="(slot.slotsUsados / slot.slotsTotales * 100) + '%'"
+                            ></div>
+                          </div>
+                        </div>
+
+                        <!-- Info adicional -->
+                        <div class="mt-3">
+                          <div class="d-flex justify-content-between small text-muted">
+                            <span>Artículos publicados:</span>
+                            <span class="fw-semibold">{{ slot.slotsUsados }}</span>
+                          </div>
+                          <div class="d-flex justify-content-between small text-muted">
+                            <span>Slots disponibles:</span>
+                            <span class="fw-semibold">{{ slot.slotsDisponibles }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="card-footer bg-white border-0 pt-0">
+                        @if (slot.slotsDisponibles > 0) {
+                          <div class="alert alert-success small mb-0">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Puedes publicar {{ slot.slotsDisponibles }} artículo(s) más
+                          </div>
+                        } @else {
+                          <div class="alert alert-danger small mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            No tienes slots disponibles. Vende artículos para liberar slots.
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Información sobre slots -->
+              <div class="mt-4">
+                <div class="alert alert-info">
+                  <h6 class="alert-heading">
+                    <i class="bi bi-info-circle me-2"></i>
+                    ¿Cómo funciona el sistema de slots?
+                  </h6>
+                  <ul class="mb-0">
+                    <li>Cada categoría tiene un número máximo de slots (artículos que puedes publicar)</li>
+                    <li>Al publicar un artículo, consumes un slot de esa categoría</li>
+                    <li>Al vender un artículo, se libera automáticamente el slot</li>
+                    <li>El administrador configura los slots por categoría</li>
+                    <li>Si alcanzas el límite, no podrás publicar más artículos hasta liberar slots</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

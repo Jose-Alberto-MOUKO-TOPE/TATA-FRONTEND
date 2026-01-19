@@ -1,0 +1,18 @@
+.navbar {
+  padding: 1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.nav-link.active {
+  color: #2563eb !important;
+  font-weight: 600;
+}
+
+.dropdown-menu {
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.badge {
+  font-size: 0.7rem;
+}

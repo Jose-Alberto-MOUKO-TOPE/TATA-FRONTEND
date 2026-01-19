@@ -1,0 +1,121 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+    <!-- Logo -->
+    <a class="navbar-brand fw-bold text-primary" routerLink="/">
+      <span style="color: #2563eb">TATA</span> E-Commerce
+    </a>
+
+    <!-- Botón Hamburguesa -->
+    <button class="navbar-toggler" type="button" (click)="isMenuCollapsed = !isMenuCollapsed">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Menú -->
+    <div class="collapse navbar-collapse" [class.show]="!isMenuCollapsed">
+      <!-- Navegación -->
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active">Inicio</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/productos" routerLinkActive="active">Productos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/categorias" routerLinkActive="active">Categorías</a>
+        </li>
+
+        @if (usuarioActual?.rol === 'VENDEDOR') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/vendedor/dashboard" routerLinkActive="active">Mi Panel</a>
+          </li>
+        }
+
+        @if (usuarioActual?.rol === 'ADMIN') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">Administración</a>
+          </li>
+        }
+      </ul>
+
+      <!-- Elementos derechos -->
+      <div class="d-flex align-items-center gap-3">
+        <!-- Buscador -->
+        <div class="input-group" style="width: 250px;">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Buscar productos..."
+            [(ngModel)]="terminoBusqueda"
+            (keyup.enter)="buscarProductos()"
+          >
+          <button class="btn btn-outline-primary btn-sm" (click)="buscarProductos()">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+
+        <!-- Carrito -->
+        <a class="nav-link position-relative" routerLink="/carrito">
+          <i class="bi bi-cart3"></i>
+          @if (totalItemsCarrito > 0) {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ totalItemsCarrito }}
+            </span>
+          }
+        </a>
+
+        <!-- Notificaciones -->
+        <div class="nav-item dropdown">
+          <a class="nav-link position-relative" role="button" (click)="toggleNotificaciones()">
+            <i class="bi bi-bell"></i>
+            @if (notificacionesNoLeidas > 0) {
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ notificacionesNoLeidas }}
+              </span>
+            }
+          </a>
+
+          @if (mostrarNotificaciones) {
+            <div class="dropdown-menu dropdown-menu-end show" style="min-width: 300px;">
+              <div class="p-3">
+                <h6 class="mb-2">Notificaciones</h6>
+                @for (notificacion of notificaciones; track notificacion.id) {
+                  <div class="border-bottom py-2">
+                    <div class="d-flex justify-content-between">
+                      <strong>{{ notificacion.titulo }}</strong>
+                      <small>{{ notificacion.fecha | date:'short' }}</small>
+                    </div>
+                    <p class="mb-0 small">{{ notificacion.mensaje }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Usuario / Login -->
+        @if (usuarioActual) {
+          <div class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown">
+              <span class="me-1">{{ usuarioActual.nombre }}</span>
+              <i class="bi bi-person-circle"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" routerLink="/perfil">Mi Perfil</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" (click)="cerrarSesion()">Cerrar Sesión</a></li>
+            </ul>
+          </div>
+        } @else {
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" routerLink="/login">
+              Iniciar Sesión
+            </a>
+            <a class="btn btn-primary btn-sm" routerLink="/registro">
+              Registrarse
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

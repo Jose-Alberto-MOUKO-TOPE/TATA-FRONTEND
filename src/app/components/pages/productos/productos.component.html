@@ -1,0 +1,314 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="fw-bold">Catálogo de Productos</h1>
+      <p class="text-muted mb-0">
+        @if (filtros.busqueda) {
+          <span>Resultados para: "{{ filtros.busqueda }}"</span>
+        } @else {
+          <span>Explora todos los productos disponibles</span>
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Sidebar de Filtros -->
+    <div class="col-lg-3 col-md-4 mb-4">
+      <div class="card shadow-sm sticky-top" style="top: 20px;">
+        <div class="card-header bg-white border-bottom">
+          <h5 class="mb-0">Filtros</h5>
+        </div>
+
+        <div class="card-body">
+          <!-- Búsqueda -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Buscar</label>
+            <div class="input-group">
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Nombre, descripción..."
+                [(ngModel)]="filtros.busqueda"
+                (input)="aplicarFiltros()"
+              >
+              <button class="btn btn-outline-primary" type="button">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Categoría -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Categoría</label>
+            <select
+              class="form-select"
+              [(ngModel)]="filtros.categoria"
+              (change)="aplicarFiltros()"
+            >
+              <option value="">Todas las categorías</option>
+              @for (cat of categorias; track cat.id) {
+                <option [value]="cat.nombre">{{ cat.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Rango de Precio -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold d-flex justify-content-between">
+              <span>Precio</span>
+              <span class="text-primary">{{ filtros.minPrecio }}€ - {{ filtros.maxPrecio }}€</span>
+            </label>
+
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <input
+                  type="number"
+                  class="form-control"
+                  placeholder="Mín"
+                  [(ngModel)]="filtros.minPrecio"
+                  (change)="aplicarFiltros()"
+                  min="0"
+                >
+              </div>
+              <div class="col-6">
+                <input
+                  type="number"
+                  class="form-control"
+                  placeholder="Máx"
+                  [(ngModel)]="filtros.maxPrecio"
+                  (change)="aplicarFiltros()"
+                  min="0"
+                >
+              </div>
+            </div>
+
+            <!-- Slider de precio -->
+            <div class="px-2">
+              <input
+                type="range"
+                class="form-range"
+                [(ngModel)]="filtros.maxPrecio"
+                (change)="aplicarFiltros()"
+                min="0"
+                max="1000"
+                step="10"
+              >
+            </div>
+          </div>
+
+          <!-- Estado -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Estado</label>
+            <select
+              class="form-select"
+              [(ngModel)]="filtros.estado"
+              (change)="aplicarFiltros()"
+            >
+              <option value="">Todos los estados</option>
+              <option value="APROBADO">Aprobados</option>
+              <option value="PENDIENTE">Pendientes</option>
+            </select>
+          </div>
+
+          <!-- Ordenar -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Ordenar por</label>
+            <select
+              class="form-select"
+              [(ngModel)]="filtros.orden"
+              (change)="aplicarFiltros()"
+            >
+              <option value="recientes">Más recientes</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+              <option value="nombre">Nombre A-Z</option>
+            </select>
+          </div>
+
+          <!-- Botones -->
+          <div class="d-grid gap-2">
+            <button
+              class="btn btn-outline-primary"
+              (click)="limpiarFiltros()"
+            >
+              <i class="bi bi-x-circle me-2"></i>
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Productos -->
+    <div class="col-lg-9 col-md-8">
+      <!-- Contador y orden -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <span class="fw-semibold">{{ totalProductos }}</span>
+          <span class="text-muted ms-1">
+            @if (totalProductos === 1) {
+              producto encontrado
+            } @else {
+              productos encontrados
+            }
+          </span>
+        </div>
+
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-outline-secondary active">
+            <i class="bi bi-grid-3x3"></i>
+          </button>
+          <button type="button" class="btn btn-outline-secondary">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      @if (loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2 text-muted">Cargando productos...</p>
+        </div>
+      } @else {
+        <!-- Sin resultados -->
+        @if (productosFiltrados.length === 0) {
+          <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3">
+              <i class="bi bi-search"></i>
+            </div>
+            <h4>No se encontraron productos</h4>
+            <p class="text-muted mb-4">
+              @if (filtros.busqueda || filtros.categoria) {
+                Intenta con otros filtros o términos de búsqueda
+              } @else {
+                No hay productos disponibles en este momento
+              }
+            </p>
+            @if (filtros.busqueda || filtros.categoria) {
+              <button
+                class="btn btn-primary"
+                (click)="limpiarFiltros()"
+              >
+                Ver todos los productos
+              </button>
+            }
+          </div>
+        } @else {
+          <!-- Grid de productos -->
+          <div class="row">
+            @for (producto of productosFiltrados; track producto.id) {
+              <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                <div class="card h-100 product-card">
+                  <!-- Imagen y badges -->
+                  <div class="position-relative">
+                    <img
+                      [src]="producto.imagenUrl"
+                      class="card-img-top"
+                      [alt]="producto.nombre"
+                      style="height: 200px; object-fit: cover;"
+                    >
+
+                    <!-- Badge estado -->
+                    <span class="position-absolute top-0 end-0 m-2 badge"
+                          [ngClass]="{
+                            'bg-warning': producto.estado === 'PENDIENTE',
+                            'bg-success': producto.estado === 'APROBADO',
+                            'bg-danger': producto.estado === 'RECHAZADO'
+                          }">
+                      {{ producto.estado }}
+                    </span>
+
+                    <!-- Favoritos -->
+                    <button class="position-absolute top-0 start-0 m-2 btn btn-sm btn-light rounded-circle">
+                      <i class="bi bi-heart"></i>
+                    </button>
+                  </div>
+
+                  <!-- Contenido -->
+                  <div class="card-body d-flex flex-column">
+                    <!-- Categoría -->
+                    <div class="mb-2">
+                      <span class="badge bg-secondary">
+                        {{ producto.categoria }}
+                      </span>
+                    </div>
+
+                    <!-- Título -->
+                    <h5 class="card-title fw-bold">{{ producto.nombre }}</h5>
+
+                    <!-- Descripción -->
+                    <p class="card-text text-muted small flex-grow-1">
+                      {{ producto.descripcion }}
+                    </p>
+
+                    <!-- Vendedor -->
+                    <div class="d-flex align-items-center mb-3">
+                      <i class="bi bi-person-circle me-2 text-muted"></i>
+                      <small class="text-muted">{{ producto.vendedor }}</small>
+                    </div>
+
+                    <!-- Precio y acciones -->
+                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                      <div>
+                        <span class="h4 text-primary fw-bold mb-0">
+                          {{ producto.precio | currency:'EUR':'symbol':'1.2-2' }}
+                        </span>
+                      </div>
+
+                      <div class="d-flex gap-2">
+                        <button
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="agregarAlCarrito(producto)"
+                        >
+                          <i class="bi bi-cart-plus"></i>
+                        </button>
+                        <a
+                          [routerLink]="['/producto', producto.id]"
+                          class="btn btn-primary btn-sm"
+                        >
+                          Ver
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Paginación -->
+          @if (productosFiltrados.length > 6) {
+            <nav class="mt-5">
+              <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                  <a class="page-link" href="#" tabindex="-1">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                <li class="page-item active">
+                  <a class="page-link" href="#">1</a>
+                </li>
+                <li class="page-item">
+                  <a class="page-link" href="#">2</a>
+                </li>
+                <li class="page-item">
+                  <a class="page-link" href="#">3</a>
+                </li>
+                <li class="page-item">
+                  <a class="page-link" href="#">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          }
+        }
+      }
+    </div>
+  </div>
+</div>

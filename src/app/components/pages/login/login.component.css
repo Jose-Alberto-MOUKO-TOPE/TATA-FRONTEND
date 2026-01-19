@@ -1,0 +1,23 @@
+.min-vh-80 {
+  min-height: 80vh;
+}
+
+.card {
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.btn-primary {
+  font-weight: 600;
+}
+
+.form-control:focus {
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+}
+
+.alert-danger {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: var(--error-color);
+}

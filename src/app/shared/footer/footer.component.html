@@ -1,0 +1,56 @@
+<footer class="simple-footer">
+  <div class="footer-content">
+
+    <!-- Redes Sociales -->
+    <div class="section">
+      <h3>Síguenos</h3>
+      <div class="social-icons">
+        <a href="https://facebook.com" target="_blank" class="social-icon" aria-label="Facebook">
+          <i class="fab fa-facebook"></i>
+        </a>
+        <a href="https://twitter.com" target="_blank" class="social-icon" aria-label="Twitter">
+          <i class="fab fa-twitter"></i>
+        </a>
+        <a href="https://instagram.com" target="_blank" class="social-icon" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <a href="https://youtube.com" target="_blank" class="social-icon" aria-label="YouTube">
+          <i class="fab fa-youtube"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Email de Consultoría -->
+    <div class="section">
+      <h3>Consultas</h3>
+      <div class="contact-info">
+        <p>
+          <i class="fas fa-envelope"></i>
+          <a href="mailto:consultas&#64;tatastore.com">consultas&#64;tatastore.com</a>
+        </p>
+        <p class="contact-note">Respondemos en 24 horas</p>
+      </div>
+    </div>
+
+    <!-- Enlaces de Navegación -->
+    <div class="section">
+      <h3>Navegación</h3>
+      <div class="navigation-links">
+        <a routerLink="/" class="nav-link">
+          <i class="fas fa-home"></i>
+          Volver al Inicio
+        </a>
+        <a (click)="scrollToTop()" class="nav-link">
+          <i class="fas fa-arrow-up"></i>
+          Ir Arriba
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Copyright -->
+  <div class="footer-bottom">
+    <p>&copy; {{currentYear}} TATA Store - Todos los derechos reservados</p>
+  </div>
+</footer>

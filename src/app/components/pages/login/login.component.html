@@ -1,0 +1,69 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow">
+        <div class="card-body p-4">
+          <h2 class="text-center mb-4">Iniciar Sesión</h2>
+
+          <form (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="email"
+                name="email"
+                required
+              >
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">Contraseña</label>
+              <input
+                type="password"
+                class="form-control"
+                [(ngModel)]="password"
+                name="password"
+                required
+              >
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary w-100 mb-3"
+              [disabled]="isLoading"
+            >
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Iniciando...
+              } @else {
+                Iniciar Sesión
+              }
+            </button>
+          </form>
+
+          <div class="text-center mt-4">
+            <p class="mb-2">Acceso rápido para pruebas:</p>
+            <div class="d-grid gap-2">
+              <button class="btn btn-outline-warning" (click)="loginAsVendedor()">
+                Vendedor Demo
+              </button>
+              <button class="btn btn-outline-danger" (click)="loginAsAdmin()">
+                Administrador Demo
+              </button>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="text-center">
+            <p class="mb-0">
+              ¿No tienes cuenta?
+              <a routerLink="/registro" class="text-decoration-none">Regístrate</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

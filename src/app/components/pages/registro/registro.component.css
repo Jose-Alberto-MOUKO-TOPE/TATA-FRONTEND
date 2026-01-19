@@ -1,0 +1,30 @@
+.btn-outline-primary.active {
+  background-color: var(--primary-blue);
+  color: white;
+  border-color: var(--primary-blue);
+}
+
+.btn-outline-primary:not(.active):hover {
+  background-color: rgba(37, 99, 235, 0.1);
+}
+
+.btn-outline-primary {
+  border: 2px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+  border-color: var(--primary-blue);
+  transform: translateY(-2px);
+}
+
+.form-check-input:checked {
+  background-color: var(--primary-blue);
+  border-color: var(--primary-blue);
+}
+
+.alert-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--success-color);
+}

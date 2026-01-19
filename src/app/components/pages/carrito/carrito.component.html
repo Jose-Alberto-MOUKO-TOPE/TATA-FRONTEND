@@ -1,0 +1,424 @@
+<div class="container py-4">
+  <!-- Header del carrito -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="fw-bold">Carrito de Compras</h1>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a routerLink="/">Inicio</a></li>
+          <li class="breadcrumb-item"><a routerLink="/productos">Productos</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Carrito</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  @if (loading && items.length === 0) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+  } @else if (items.length === 0) {
+    <!-- Carrito vacío -->
+    <div class="card shadow-sm">
+      <div class="card-body text-center py-5">
+        <div class="display-1 text-muted mb-3">
+          <i class="bi bi-cart"></i>
+        </div>
+        <h2 class="fw-bold mb-3">Tu carrito está vacío</h2>
+        <p class="text-muted mb-4">
+          Añade productos al carrito para comenzar tu compra
+        </p>
+        <a routerLink="/productos" class="btn btn-primary btn-lg">
+          <i class="bi bi-arrow-left me-2"></i>
+          Explorar Productos
+        </a>
+      </div>
+    </div>
+  } @else {
+    <div class="row">
+      <!-- Lista de productos -->
+      <div class="col-lg-8 mb-4">
+        <!-- Encabezado del carrito -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="fw-bold mb-0">
+                <i class="bi bi-cart3 me-2"></i>
+                Tu carrito ({{ getTotalItems() }} @if (getTotalItems() === 1) { producto } @else { productos })
+              </h5>
+              <button
+                class="btn btn-outline-danger btn-sm"
+                (click)="vaciarCarrito()"
+              >
+                <i class="bi bi-trash me-1"></i>
+                Vaciar carrito
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de productos -->
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th style="width: 50px;"></th>
+                    <th>Producto</th>
+                    <th class="text-center">Precio</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-center">Total</th>
+                    <th style="width: 50px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of items; track item.id) {
+                    <tr [class.table-warning]="!item.disponible">
+                      <!-- Imagen -->
+                      <td>
+                        <div class="position-relative">
+                          <img
+                            [src]="item.imagenUrl || 'https://via.placeholder.com/80/2563eb/ffffff?text=' + item.nombre.substring(0, 2)"
+                            alt="{{ item.nombre }}"
+                            class="img-thumbnail"
+                            style="width: 80px; height: 80px; object-fit: cover;"
+                          >
+                          @if (!item.disponible) {
+                            <span class="position-absolute top-0 start-0 badge bg-danger">
+                              No disponible
+                            </span>
+                          }
+                        </div>
+                      </td>
+
+                      <!-- Información del producto -->
+                      <td>
+                        <div class="d-flex flex-column">
+                          <a
+                            [routerLink]="['/producto', item.productoId]"
+                            class="fw-bold text-decoration-none"
+                          >
+                            {{ item.nombre }}
+                          </a>
+                          <small class="text-muted">{{ item.descripcion | slice:0:80 }}...</small>
+                          <div class="mt-2">
+                            <span class="badge bg-secondary me-2">{{ item.categoria }}</span>
+                            <small class="text-muted">
+                              <i class="bi bi-person me-1"></i>
+                              {{ item.vendedorNombre }}
+                            </small>
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- Precio unitario -->
+                      <td class="text-center align-middle">
+                        <span class="fw-semibold">{{ item.precio | currency:'EUR':'symbol' }}</span>
+                      </td>
+
+                      <!-- Cantidad -->
+                      <td class="text-center align-middle">
+                        <div class="input-group input-group-sm mx-auto" style="width: 120px;">
+                          <button
+                            class="btn btn-outline-secondary"
+                            (click)="decrementarCantidad(item)"
+                            [disabled]="item.cantidad <= 1"
+                          >
+                            <i class="bi bi-dash"></i>
+                          </button>
+                          <input
+                            type="number"
+                            class="form-control text-center"
+                            [value]="item.cantidad"
+                            min="1"
+                            max="99"
+                            (change)="actualizarCantidad(item, $event)"
+                          >
+                          <button
+                            class="btn btn-outline-secondary"
+                            (click)="incrementarCantidad(item)"
+                          >
+                            <i class="bi bi-plus"></i>
+                          </button>
+                        </div>
+                      </td>
+
+                      <!-- Total -->
+                      <td class="text-center align-middle">
+                        <span class="fw-bold text-primary">
+                          {{ (item.precio * item.cantidad) | currency:'EUR':'symbol' }}
+                        </span>
+                      </td>
+
+                      <!-- Eliminar -->
+                      <td class="text-center align-middle">
+                        <button
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="eliminarItem(item.id)"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Continuar comprando -->
+        <div class="mt-4">
+          <button
+            class="btn btn-outline-primary"
+            (click)="seguirComprando()"
+          >
+            <i class="bi bi-arrow-left me-2"></i>
+            Seguir comprando
+          </button>
+        </div>
+      </div>
+
+      <!-- Resumen del pedido -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm sticky-top" style="top: 20px;">
+          <div class="card-header bg-white">
+            <h5 class="fw-bold mb-0">Resumen del pedido</h5>
+          </div>
+
+          <div class="card-body">
+            <!-- Cupón de descuento -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Cupón de descuento</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Código del cupón"
+                  [(ngModel)]="cupon"
+                  [disabled]="cuponAplicado"
+                >
+                @if (cuponAplicado) {
+                  <button
+                    class="btn btn-danger"
+                    type="button"
+                    (click)="removerCupon()"
+                  >
+                    <i class="bi bi-x"></i>
+                  </button>
+                } @else {
+                  <button
+                    class="btn btn-primary"
+                    type="button"
+                    (click)="aplicarCupon()"
+                    [disabled]="loading || !cupon.trim()"
+                  >
+                    @if (loading) {
+                      <span class="spinner-border spinner-border-sm"></span>
+                    } @else {
+                      Aplicar
+                    }
+                  </button>
+                }
+              </div>
+              @if (mensajeCupon) {
+                <div class="mt-2 small" [ngClass]="cuponValido ? 'text-success' : 'text-danger'">
+                  <i class="bi" [class.bi-check-circle]="cuponValido" [class.bi-exclamation-circle]="!cuponValido"></i>
+                  {{ mensajeCupon }}
+                </div>
+              }
+            </div>
+
+            <!-- Modo de entrega -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Modo de entrega</label>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="envio"
+                  value="envio"
+                  [(ngModel)]="modoEntrega"
+                >
+                <label class="form-check-label" for="envio">
+                  <i class="bi bi-truck me-2"></i>
+                  Envío a domicilio
+                </label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="recogida"
+                  value="recogida"
+                  [(ngModel)]="modoEntrega"
+                >
+                <label class="form-check-label" for="recogida">
+                  <i class="bi bi-shop me-2"></i>
+                  Recogida en tienda
+                </label>
+              </div>
+
+              @if (modoEntrega === 'envio') {
+                <div class="mt-2">
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    placeholder="Dirección de envío"
+                    [(ngModel)]="direccion"
+                  >
+                </div>
+              }
+            </div>
+
+            <!-- Método de pago -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Método de pago</label>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="tarjeta"
+                  value="tarjeta"
+                  [(ngModel)]="metodoPago"
+                >
+                <label class="form-check-label" for="tarjeta">
+                  <i class="bi bi-credit-card me-2"></i>
+                  Tarjeta de crédito/débito
+                </label>
+              </div>
+              <div class="form-check mb-2">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="paypal"
+                  value="paypal"
+                  [(ngModel)]="metodoPago"
+                >
+                <label class="form-check-label" for="paypal">
+                  <i class="bi bi-paypal me-2"></i>
+                  PayPal
+                </label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="transferencia"
+                  value="transferencia"
+                  [(ngModel)]="metodoPago"
+                >
+                <label class="form-check-label" for="transferencia">
+                  <i class="bi bi-bank me-2"></i>
+                  Transferencia bancaria
+                </label>
+              </div>
+            </div>
+
+            <!-- Resumen de precios -->
+            <div class="border-top pt-3">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span class="fw-semibold">{{ resumen.subtotal | currency:'EUR':'symbol' }}</span>
+              </div>
+
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Envío</span>
+                <span>
+                  @if (resumen.envio === 0) {
+                    <span class="text-success fw-semibold">Gratis</span>
+                  } @else {
+                    <span class="fw-semibold">{{ resumen.envio | currency:'EUR':'symbol' }}</span>
+                  }
+                </span>
+              </div>
+
+              @if (resumen.descuento > 0) {
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">Descuento</span>
+                  <span class="text-success fw-semibold">-{{ resumen.descuento | currency:'EUR':'symbol' }}</span>
+                </div>
+              }
+
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Ahorro total</span>
+                <span class="text-success fw-semibold">
+                  <i class="bi bi-arrow-down"></i>
+                  {{ getAhorroTotal() | currency:'EUR':'symbol' }}
+                </span>
+              </div>
+
+              <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                <span class="fw-bold">Total</span>
+                <span class="h4 fw-bold text-primary">
+                  {{ resumen.total | currency:'EUR':'symbol' }}
+                </span>
+              </div>
+
+              @if (resumen.total > 100) {
+                <div class="alert alert-success mt-3 small py-2">
+                  <i class="bi bi-gift me-1"></i>
+                  ¡Felicidades! Tienes envío gratis y 10% de descuento
+                </div>
+              } @else if (resumen.total > 50) {
+                <div class="alert alert-info mt-3 small py-2">
+                  <i class="bi bi-truck me-1"></i>
+                  ¡Felicidades! Tienes envío gratis
+                </div>
+              }
+            </div>
+
+            <!-- Botón de pago -->
+            <div class="mt-4">
+              <button
+                class="btn btn-primary w-100 py-3"
+                (click)="procederAlPago()"
+                [disabled]="estaDeshabilitado()"
+              >
+                @if (loading) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Procesando...
+                } @else {
+                  @if (!estaAutenticado) {
+                    <i class="bi bi-lock me-2"></i>
+                    Iniciar sesión para pagar
+                  } @else {
+                    <i class="bi bi-credit-card me-2"></i>
+                    Proceder al pago
+                  }
+                }
+              </button>
+
+              <div class="text-center mt-3">
+                <small class="text-muted">
+                  <i class="bi bi-shield-check me-1"></i>
+                  Pago 100% seguro • Garantía de devolución
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="card shadow-sm mt-4">
+          <div class="card-body">
+            <h6 class="fw-bold mb-3">
+              <i class="bi bi-info-circle me-2"></i>
+              Información importante
+            </h6>
+            <ul class="small text-muted mb-0">
+              <li>Los precios incluyen IVA</li>
+              <li>Envío gratis en compras superiores a 50€</li>
+              <li>10% de descuento en compras superiores a 100€</li>
+              <li>Disponibilidad sujeta a confirmación</li>
+              <li>Plazo de entrega: 3-5 días laborables</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
