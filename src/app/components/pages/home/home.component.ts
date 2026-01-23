@@ -1,49 +1,41 @@
+// src/app/components/pages/home/home.component.ts - CORREGIDO
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 import { AuthService, Usuario } from '../../../services/auth.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  categorias = [
-    { id: 1, nombre: 'Electrónica', icono: '📱', productos: 24 },
-    { id: 2, nombre: 'Ropa', icono: '👕', productos: 42 },
-    { id: 3, nombre: 'Hogar', icono: '🏠', productos: 18 },
-    { id: 4, nombre: 'Deportes', icono: '⚽', productos: 31 }
-  ];
-
-  productosDestacados = [
-    { id: 1, nombre: 'iPhone 13', precio: 699, categoria: 'Electrónica', imagen: 'https://via.placeholder.com/300x200' },
-    { id: 2, nombre: 'Zapatillas Running', precio: 89, categoria: 'Deportes', imagen: 'https://via.placeholder.com/300x200' },
-    { id: 3, nombre: 'Sofá Moderno', precio: 450, categoria: 'Hogar', imagen: 'https://via.placeholder.com/300x200' }
-  ];
-
   usuarioActual: Usuario | null = null;
   private userSubscription: Subscription = new Subscription();
+  productosDestacados = [
+    { id: 1, nombre: 'iPhone 13 Pro', precio: 699, categoria: 'Electrónicos', imagen: 'https://via.placeholder.com/300x200/2563eb/ffffff?text=iPhone+13' },
+    { id: 2, nombre: 'Zapatillas Running Nike', precio: 89, categoria: 'Deportes', imagen: 'https://via.placeholder.com/300x200/10b981/ffffff?text=Zapatillas' },
+    { id: 3, nombre: 'Sofá Moderno 3 plazas', precio: 450, categoria: 'Hogar', imagen: 'https://via.placeholder.com/300x200/8b5cf6/ffffff?text=Sofá' }
+  ];
 
-  constructor(private authService: AuthService) {}
+  constructor(public authService: AuthService) {}
 
   ngOnInit() {
-    // Suscribirse a cambios en el usuario
-    this.userSubscription = this.authService.currentUser$.subscribe(
-      (user) => {
+    this.userSubscription = this.authService.usuario$.subscribe(
+      (user: Usuario | null) => {
         this.usuarioActual = user;
       }
     );
-
-    // Obtener usuario inicial
-    this.usuarioActual = this.authService.getCurrentUser();
+    this.usuarioActual = this.authService.getUsuarioActual();
   }
 
   ngOnDestroy() {
-    // Limpiar suscripción
-    this.userSubscription.unsubscribe();
+    if (this.userSubscription) {
+      this.userSubscription.unsubscribe();
+    }
   }
 }

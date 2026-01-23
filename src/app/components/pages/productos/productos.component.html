@@ -54,78 +54,7 @@
             </select>
           </div>
 
-          <!-- Rango de Precio -->
-          <div class="mb-4">
-            <label class="form-label fw-semibold d-flex justify-content-between">
-              <span>Precio</span>
-              <span class="text-primary">{{ filtros.minPrecio }}€ - {{ filtros.maxPrecio }}€</span>
-            </label>
 
-            <div class="row g-2 mb-2">
-              <div class="col-6">
-                <input
-                  type="number"
-                  class="form-control"
-                  placeholder="Mín"
-                  [(ngModel)]="filtros.minPrecio"
-                  (change)="aplicarFiltros()"
-                  min="0"
-                >
-              </div>
-              <div class="col-6">
-                <input
-                  type="number"
-                  class="form-control"
-                  placeholder="Máx"
-                  [(ngModel)]="filtros.maxPrecio"
-                  (change)="aplicarFiltros()"
-                  min="0"
-                >
-              </div>
-            </div>
-
-            <!-- Slider de precio -->
-            <div class="px-2">
-              <input
-                type="range"
-                class="form-range"
-                [(ngModel)]="filtros.maxPrecio"
-                (change)="aplicarFiltros()"
-                min="0"
-                max="1000"
-                step="10"
-              >
-            </div>
-          </div>
-
-          <!-- Estado -->
-          <div class="mb-4">
-            <label class="form-label fw-semibold">Estado</label>
-            <select
-              class="form-select"
-              [(ngModel)]="filtros.estado"
-              (change)="aplicarFiltros()"
-            >
-              <option value="">Todos los estados</option>
-              <option value="APROBADO">Aprobados</option>
-              <option value="PENDIENTE">Pendientes</option>
-            </select>
-          </div>
-
-          <!-- Ordenar -->
-          <div class="mb-4">
-            <label class="form-label fw-semibold">Ordenar por</label>
-            <select
-              class="form-select"
-              [(ngModel)]="filtros.orden"
-              (change)="aplicarFiltros()"
-            >
-              <option value="recientes">Más recientes</option>
-              <option value="precio-asc">Precio: menor a mayor</option>
-              <option value="precio-desc">Precio: mayor a menor</option>
-              <option value="nombre">Nombre A-Z</option>
-            </select>
-          </div>
 
           <!-- Botones -->
           <div class="d-grid gap-2">

@@ -1,10 +1,10 @@
+// src/app/components/header/header.component.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { RouterModule, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 import { AuthService, Usuario } from '../../services/auth.service';
-import { CarritoService } from '../../services/carrito.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -14,84 +14,48 @@ import { CarritoService } from '../../services/carrito.service';
   styleUrls: ['./header.component.css']
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-  isMenuCollapsed = true;
-  mostrarNotificaciones = false;
-  terminoBusqueda = '';
-
   usuarioActual: Usuario | null = null;
-  totalItemsCarrito = 0;
-  notificacionesNoLeidas = 0;
-
-  notificaciones: any[] = [
-    {
-      id: 1,
-      titulo: 'Producto Aprobado',
-      mensaje: 'Tu producto "iPhone 13" ha sido aprobado.',
-      tipo: 'SUCCESS',
-      fecha: new Date(),
-      leida: false
-    }
-  ];
-
   private userSubscription: Subscription = new Subscription();
-  private carritoSubscription: Subscription = new Subscription();
+  terminoBusqueda: string = '';
+  totalItemsCarrito: number = 0;
+  isMenuCollapsed: boolean = true;
 
   constructor(
-    private authService: AuthService,
-    private carritoService: CarritoService,
+    public authService: AuthService,
     private router: Router
   ) {}
 
   ngOnInit() {
-    // Suscribirse a cambios en el usuario
-    this.userSubscription = this.authService.currentUser$.subscribe(
-      (user) => {
+    this.userSubscription = this.authService.usuario$.subscribe(
+      (user: Usuario | null) => {
         this.usuarioActual = user;
       }
     );
-
-    // Suscribirse a cambios en el carrito
-    this.carritoSubscription = this.carritoService.getCarrito().subscribe(
-      (carrito) => {
-        this.totalItemsCarrito = carrito.reduce((total, item) => total + item.cantidad, 0);
-      }
-    );
-
-    // Obtener valores iniciales
-    this.usuarioActual = this.authService.getCurrentUser();
-    this.totalItemsCarrito = this.carritoService.getTotalItems();
-
-    // Contar notificaciones no leídas
-    this.actualizarNotificaciones();
+    this.usuarioActual = this.authService.getUsuarioActual();
+    this.actualizarCarrito();
   }
 
   ngOnDestroy() {
-    this.userSubscription.unsubscribe();
-    this.carritoSubscription.unsubscribe();
-  }
-
-  buscarProductos() {
-    if (this.terminoBusqueda.trim()) {
-      this.router.navigate(['/productos'], {
-        queryParams: { busqueda: this.terminoBusqueda }
-      });
-      this.terminoBusqueda = '';
-      this.isMenuCollapsed = true;
+    if (this.userSubscription) {
+      this.userSubscription.unsubscribe();
     }
   }
 
-  toggleNotificaciones() {
-    this.mostrarNotificaciones = !this.mostrarNotificaciones;
+  buscarProductos(): void {
+    if (this.terminoBusqueda.trim()) {
+      this.router.navigate(['/productos'], {
+        queryParams: { busqueda: this.terminoBusqueda.trim() }
+      });
+      this.terminoBusqueda = '';
+    }
   }
 
-  cerrarSesion() {
+  actualizarCarrito(): void {
+    const carrito = JSON.parse(localStorage.getItem('tata_carrito') || '[]');
+    this.totalItemsCarrito = carrito.reduce((total: number, item: any) => total + (item.cantidad || 1), 0);
+  }
+
+  cerrarSesion(): void {
     this.authService.logout();
-    this.usuarioActual = null;
-    this.router.navigate(['/login']);
-    this.isMenuCollapsed = true;
-  }
-
-  private actualizarNotificaciones() {
-    this.notificacionesNoLeidas = this.notificaciones.filter(n => !n.leida).length;
   }
 }

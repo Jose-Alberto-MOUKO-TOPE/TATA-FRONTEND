@@ -31,9 +31,9 @@
             <button
               type="submit"
               class="btn btn-primary w-100 mb-3"
-              [disabled]="isLoading"
+              [disabled]="loading"
             >
-              @if (isLoading) {
+              @if (loading) {
                 <span class="spinner-border spinner-border-sm me-2"></span>
                 Iniciando...
               } @else {

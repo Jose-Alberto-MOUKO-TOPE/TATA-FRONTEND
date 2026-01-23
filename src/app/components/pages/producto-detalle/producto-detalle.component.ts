@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 
 @Component({
   selector: 'app-producto-detalle',
@@ -11,60 +11,76 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 })
 export class ProductoDetalleComponent implements OnInit {
   producto: any = null;
-  cantidad = 1;
-  productosRelacionados = [
-    { id: 7, nombre: 'iPad Air', precio: 499, categoria: 'Electrónica' },
-    { id: 8, nombre: 'Auriculares Bluetooth', precio: 89, categoria: 'Electrónica' },
-    { id: 9, nombre: 'Smartwatch', precio: 199, categoria: 'Electrónica' }
-  ];
+  error: string = '';
+  cantidad: number = 1;
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-
-    // Simulación de producto
-    this.producto = {
-      id: id,
-      nombre: `Producto ${id} - iPhone 13 Pro`,
-      descripcion: 'Teléfono inteligente en excelente estado. Incluye cargador original y funda de regalo. 256GB de almacenamiento, batería al 95% de capacidad.',
-      precio: 699,
-      categoria: 'Electrónica',
-      estado: 'APROBADO',
-      vendedor: {
-        nombre: 'Juan Pérez',
-        rating: 4.8,
-        ventas: 42,
-        miembroDesde: '2023-01-15'
-      },
-      especificaciones: [
-        'Marca: Apple',
-        'Modelo: iPhone 13 Pro',
-        'Almacenamiento: 256GB',
-        'Color: Azul Sierra',
-        'Estado: Como nuevo',
-        'Incluye: Cargador, funda'
-      ],
-      imagenes: [
-        'https://via.placeholder.com/600x400/2563eb/ffffff?text=Producto+Frontal',
-        'https://via.placeholder.com/600x400/10b981/ffffff?text=Producto+Trasero',
-        'https://via.placeholder.com/600x400/8b5cf6/ffffff?text=Producto+Lateral'
-      ]
-    };
+    this.route.params.subscribe(params => {
+      const id = params['id'];
+      if (id) {
+        this.cargarProducto(id);
+      }
+    });
   }
 
-  agregarAlCarrito() {
-    alert(`¡${this.cantidad} ${this.producto.nombre} agregado al carrito!`);
-    // Aquí iría la lógica real del carrito
+  cargarProducto(id: string): void {
+    setTimeout(() => {
+      this.producto = {
+        id: id,
+        nombre: `Producto ${id} - iPhone 13 Pro`,
+        descripcion: 'Teléfono inteligente en excelente estado. Incluye cargador original y funda de regalo. 256GB de almacenamiento, batería al 95% de capacidad.',
+        precio: 699,
+        categoria: 'Electrónicos',
+        estado: 'DISPONIBLE',
+        vendedor: {
+          nombre: 'Juan Pérez'
+        },
+        imagenes: [
+          'https://via.placeholder.com/600x400/2563eb/ffffff?text=Producto+Frontal'
+        ],
+        fechaPublicacion: new Date('2024-01-15'),
+        stock: 5
+      };
+
+      if (Array.isArray(this.producto.imagenes) && this.producto.imagenes.length > 0) {
+        this.producto.imagenPrincipal = this.producto.imagenes[0];
+      }
+    }, 500);
   }
 
-  incrementarCantidad() {
-    this.cantidad++;
+  incrementarCantidad(): void {
+    const stock = this.producto?.stock || 5;
+    if (this.cantidad < stock) {
+      this.cantidad++;
+    }
   }
 
-  decrementarCantidad() {
+  decrementarCantidad(): void {
     if (this.cantidad > 1) {
       this.cantidad--;
     }
+  }
+
+  agregarAlCarrito(): void {
+    let carrito = JSON.parse(localStorage.getItem('tata_carrito') || '[]');
+    const itemIndex = carrito.findIndex((item: any) => item.id === this.producto.id);
+
+    if (itemIndex > -1) {
+      carrito[itemIndex].cantidad += this.cantidad;
+    } else {
+      carrito.push({
+        ...this.producto,
+        cantidad: this.cantidad
+      });
+    }
+
+    localStorage.setItem('tata_carrito', JSON.stringify(carrito));
+    alert(`¡${this.cantidad} ${this.producto.nombre} agregado al carrito!`);
+    window.location.reload();
   }
 }

@@ -26,23 +26,27 @@ export class ProductosComponent implements OnInit {
   productos: Producto[] = [];
   productosFiltrados: Producto[] = [];
 
+  // IMPORTANTE: Los nombres aquí deben coincidir con los del home
   categorias = [
-    { id: 1, nombre: 'Electrónica' },
-    { id: 2, nombre: 'Ropa' },
+    { id: 1, nombre: 'Ropa' },           // Cambiado de 'Electrónica'
+    { id: 2, nombre: 'Electrónicos' },   // Cambiado de 'Ropa'
     { id: 3, nombre: 'Hogar' },
     { id: 4, nombre: 'Deportes' },
     { id: 5, nombre: 'Libros' },
     { id: 6, nombre: 'Juguetes' }
   ];
 
+  // Para el Punto 5: filtros simplificados
   filtros = {
     busqueda: '',
-    categoria: '',
-    minPrecio: 0,
-    maxPrecio: 1000,
-    estado: '',
+    categoria: '',  // Mantenemos solo categoría del Punto 5
+    // Eliminamos minPrecio, maxPrecio, estado
+    // Mantenemos orden pero será simplificado en HTML
     orden: 'recientes'
   };
+
+  // Para el Punto 4: parámetro de categoría desde home
+  categoriaFiltro: string = '';
 
   loading = false;
   totalProductos = 0;
@@ -52,22 +56,32 @@ export class ProductosComponent implements OnInit {
   ngOnInit() {
     this.cargarProductos();
 
-    // Escuchar parámetros de búsqueda
+    // PUNTO 4: Leer parámetro de categoría de la URL
     this.route.queryParams.subscribe(params => {
+      // Primero, verificar si viene categoría desde home
+      if (params['categoria']) {
+        this.categoriaFiltro = params['categoria'];
+        // Aplicar el filtro automáticamente
+        this.aplicarFiltroCategoria();
+      }
+
+      // También mantener compatibilidad con otros parámetros
       if (params['busqueda']) {
         this.filtros.busqueda = params['busqueda'];
       }
-      if (params['categoria']) {
-        this.filtros.categoria = params['categoria'];
+      // No usamos params['categoria'] aquí porque ya lo manejamos arriba
+
+      // Aplicar filtros si no venimos de home
+      if (!params['categoria']) {
+        this.aplicarFiltros();
       }
-      this.aplicarFiltros();
     });
   }
 
   cargarProductos() {
     this.loading = true;
 
-    // Simulación de productos
+    // Simulación de productos (AJUSTA LAS CATEGORÍAS para coincidir)
     setTimeout(() => {
       this.productos = [
         {
@@ -75,7 +89,7 @@ export class ProductosComponent implements OnInit {
           nombre: 'iPhone 13 Pro',
           descripcion: 'Teléfono en excelente estado, 256GB',
           precio: 699,
-          categoria: 'Electrónica',
+          categoria: 'Electrónicos',  // Cambiado de 'Electrónica'
           estado: 'APROBADO',
           imagenUrl: 'https://via.placeholder.com/300x200/2563eb/ffffff?text=iPhone+13',
           vendedor: 'Juan Pérez',
@@ -108,7 +122,7 @@ export class ProductosComponent implements OnInit {
           nombre: 'Laptop Dell XPS 15',
           descripcion: 'i7, 16GB RAM, 512GB SSD',
           precio: 899,
-          categoria: 'Electrónica',
+          categoria: 'Electrónicos',  // Cambiado de 'Electrónica'
           estado: 'PENDIENTE',
           imagenUrl: 'https://via.placeholder.com/300x200/3b82f6/ffffff?text=Laptop',
           vendedor: 'Ana Torres',
@@ -135,20 +149,68 @@ export class ProductosComponent implements OnInit {
           imagenUrl: 'https://via.placeholder.com/300x200/ef4444/ffffff?text=Bicicleta',
           vendedor: 'Laura Gómez',
           fecha: new Date('2024-01-10')
+        },
+        // AÑADIR MÁS PRODUCTOS DE ROPA para que funcione el filtro
+        {
+          id: 7,
+          nombre: 'Camiseta Nike',
+          descripcion: 'Talla M, color negro',
+          precio: 25,
+          categoria: 'Ropa',
+          estado: 'APROBADO',
+          imagenUrl: 'https://via.placeholder.com/300x200/8b5cf6/ffffff?text=Camiseta',
+          vendedor: 'Carlos Ruiz',
+          fecha: new Date('2024-01-13')
+        },
+        {
+          id: 8,
+          nombre: 'Jeans Levi\'s',
+          descripcion: 'Talla 32, azul claro',
+          precio: 45,
+          categoria: 'Ropa',
+          estado: 'APROBADO',
+          imagenUrl: 'https://via.placeholder.com/300x200/3b82f6/ffffff?text=Jeans',
+          vendedor: 'Ana Torres',
+          fecha: new Date('2024-01-12')
         }
       ];
 
       this.productosFiltrados = [...this.productos];
       this.totalProductos = this.productos.length;
       this.loading = false;
-      this.aplicarFiltros();
+
+      // PUNTO 4: Si hay categoría filtro, aplicarla
+      if (this.categoriaFiltro) {
+        this.aplicarFiltroCategoria();
+      } else {
+        this.aplicarFiltros();
+      }
     }, 800);
   }
 
+  // PUNTO 4: Método específico para filtrar por categoría desde home
+  aplicarFiltroCategoria(): void {
+    if (this.categoriaFiltro) {
+      // Filtrar los productos por categoría
+      this.productosFiltrados = this.productos.filter(
+        producto => producto.categoria === this.categoriaFiltro
+      );
+      this.totalProductos = this.productosFiltrados.length;
+
+      // También actualizar el filtro en el formulario
+      this.filtros.categoria = this.categoriaFiltro;
+    } else {
+      // Mostrar todos si no hay filtro
+      this.productosFiltrados = [...this.productos];
+      this.totalProductos = this.productos.length;
+    }
+  }
+
+  // Método de filtros general (para el Punto 5)
   aplicarFiltros() {
     let filtrados = [...this.productos];
 
-    // Filtrar por búsqueda
+    // Filtrar por búsqueda (Punto 5)
     if (this.filtros.busqueda) {
       const busqueda = this.filtros.busqueda.toLowerCase();
       filtrados = filtrados.filter(p =>
@@ -158,27 +220,16 @@ export class ProductosComponent implements OnInit {
       );
     }
 
-    // Filtrar por categoría
+    // Filtrar por categoría (Punto 5)
     if (this.filtros.categoria) {
       filtrados = filtrados.filter(p =>
         p.categoria === this.filtros.categoria
       );
     }
 
-    // Filtrar por precio
-    filtrados = filtrados.filter(p =>
-      p.precio >= this.filtros.minPrecio &&
-      p.precio <= this.filtros.maxPrecio
-    );
+    // ELIMINADO: Filtros de precio, estado (Punto 5)
 
-    // Filtrar por estado
-    if (this.filtros.estado) {
-      filtrados = filtrados.filter(p =>
-        p.estado === this.filtros.estado
-      );
-    }
-
-    // Ordenar
+    // Ordenar (se mantiene pero se simplificará en HTML)
     switch (this.filtros.orden) {
       case 'precio-asc':
         filtrados.sort((a, b) => a.precio - b.precio);
@@ -196,17 +247,23 @@ export class ProductosComponent implements OnInit {
 
     this.productosFiltrados = filtrados;
     this.totalProductos = filtrados.length;
+
+    // Actualizar categoriaFiltro si estamos filtrando por categoría
+    if (this.filtros.categoria) {
+      this.categoriaFiltro = this.filtros.categoria;
+    } else {
+      this.categoriaFiltro = '';
+    }
   }
 
+  // PUNTO 5: Limpiar filtros (solo búsqueda y categoría)
   limpiarFiltros() {
     this.filtros = {
       busqueda: '',
       categoria: '',
-      minPrecio: 0,
-      maxPrecio: 1000,
-      estado: '',
       orden: 'recientes'
     };
+    this.categoriaFiltro = '';
     this.aplicarFiltros();
   }
 

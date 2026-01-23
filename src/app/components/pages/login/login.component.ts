@@ -1,21 +1,22 @@
+// src/app/components/pages/login/login.component.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  email = '';
-  password = '';
-  isLoading = false;
-  errorMessage = '';
+  email: string = '';
+  password: string = '';
+  loading: boolean = false;
+  error: string = '';
 
   constructor(
     private authService: AuthService,
@@ -24,54 +25,42 @@ export class LoginComponent {
 
   onSubmit() {
     if (!this.email || !this.password) {
-      this.errorMessage = 'Por favor, completa todos los campos';
+      this.error = 'Por favor, completa todos los campos';
       return;
     }
 
-    this.isLoading = true;
-    this.errorMessage = '';
+    this.loading = true;
+    this.error = '';
 
-    // Usar el AuthService para login
-    this.authService.login(this.email, this.password).subscribe({
-      next: (response) => {
-        this.isLoading = false;
-
-        // Redirigir según el rol del usuario
-        const user = this.authService.getCurrentUser();
+    this.authService.loginOld(this.email, this.password).subscribe({
+      next: () => {
+        this.loading = false;
+        const user = this.authService.getUsuarioActual();
         if (user) {
-          switch(user.rol) {
-            case 'VENDEDOR':
-              this.router.navigate(['/vendedor/dashboard']);
-              break;
-            case 'ADMIN':
-              this.router.navigate(['/admin/dashboard']);
-              break;
-            default:
-              this.router.navigate(['/']);
+          if (user.rol === 'ADMIN') {
+            this.router.navigate(['/admin']);
+          } else if (user.rol === 'VENDEDOR') {
+            this.router.navigate(['/vendedor']);
+          } else {
+            this.router.navigate(['/']);
           }
         }
       },
-      error: (error) => {
-        this.isLoading = false;
-        this.errorMessage = 'Error al iniciar sesión. Por favor intenta nuevamente.';
+      error: () => {
+        this.loading = false;
+        this.error = 'Credenciales incorrectas. Usa: cliente@demo.com, vendedor@demo.com o admin@demo.com';
       }
     });
   }
 
-  loginAsVendedor() {
+  loginAsVendedor(): void {
     this.email = 'vendedor@demo.com';
     this.password = 'demo123';
     this.onSubmit();
   }
 
-  loginAsAdmin() {
+  loginAsAdmin(): void {
     this.email = 'admin@demo.com';
-    this.password = 'admin123';
-    this.onSubmit();
-  }
-
-  loginAsCliente() {
-    this.email = 'cliente@demo.com';
     this.password = 'demo123';
     this.onSubmit();
   }

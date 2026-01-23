@@ -1,30 +1,29 @@
+// src/app/guards/admin.guard.ts - CORREGIDO
 import { Injectable } from '@angular/core';
-import { Router, CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
+import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AdminGuard {
+export class AdminGuardService {
   constructor(private authService: AuthService, private router: Router) {}
 
   canActivate(): boolean {
-    if (this.authService.hasRole('ADMIN')) {
+    if (this.authService.isAuthenticated() && this.authService.esAdmin()) {
       return true;
     }
-
-    // Redirigir al login si no es admin
     this.router.navigate(['/login']);
     return false;
   }
 }
 
-// Función para usar en rutas
 export const adminGuard: CanActivateFn = () => {
-  const authService = new AuthService(null as any);
-  const router = new Router();
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
-  if (authService.hasRole('ADMIN')) {
+  if (authService.isAuthenticated() && authService.esAdmin()) {
     return true;
   }
 

@@ -36,28 +36,97 @@
     <h2 class="fw-bold mb-4 text-center">Explora por Categoría</h2>
 
     <div class="row">
-      @for (categoria of categorias; track categoria.id) {
-        <div class="col-md-3 col-sm-6 mb-4">
-          <div class="card category-card h-100 text-center border-0 shadow-sm">
-            <div class="card-body p-4">
-              <div class="category-icon mb-3 display-4">
-                {{ categoria.icono }}
-              </div>
-              <h5 class="card-title fw-bold">{{ categoria.nombre }}</h5>
-              <p class="card-text text-muted">
-                {{ categoria.productos }} productos
-              </p>
-              <a
-                routerLink="/productos"
-                [queryParams]="{ categoria: categoria.id }"
-                class="btn btn-outline-primary"
-              >
-                Explorar
-              </a>
+      <!-- CATEGORÍA 1: ROPA -->
+      <div class="col-md-3 col-sm-6 mb-4">
+        <div class="card category-card h-100 text-center border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="category-icon mb-3 display-4">
+              👕
             </div>
+            <h5 class="card-title fw-bold">Ropa</h5>
+            <p class="card-text text-muted">
+              Ropa de segunda mano en buen estado
+            </p>
+            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
+            <a
+              [routerLink]="['/productos']"
+              [queryParams]="{ categoria: 'Ropa' }"
+              class="btn btn-outline-primary"
+            >
+              Explorar
+            </a>
           </div>
         </div>
-      }
+      </div>
+
+      <!-- CATEGORÍA 2: ELECTRÓNICOS -->
+      <div class="col-md-3 col-sm-6 mb-4">
+        <div class="card category-card h-100 text-center border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="category-icon mb-3 display-4">
+              📱
+            </div>
+            <h5 class="card-title fw-bold">Electrónicos</h5>
+            <p class="card-text text-muted">
+              Dispositivos electrónicos usados
+            </p>
+            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
+            <a
+              [routerLink]="['/productos']"
+              [queryParams]="{ categoria: 'Electrónicos' }"
+              class="btn btn-outline-primary"
+            >
+              Explorar
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORÍA 3: HOGAR -->
+      <div class="col-md-3 col-sm-6 mb-4">
+        <div class="card category-card h-100 text-center border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="category-icon mb-3 display-4">
+              🏠
+            </div>
+            <h5 class="card-title fw-bold">Hogar</h5>
+            <p class="card-text text-muted">
+              Artículos para el hogar
+            </p>
+            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
+            <a
+              [routerLink]="['/productos']"
+              [queryParams]="{ categoria: 'Hogar' }"
+              class="btn btn-outline-primary"
+            >
+              Explorar
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATEGORÍA 4: DEPORTES -->
+      <div class="col-md-3 col-sm-6 mb-4">
+        <div class="card category-card h-100 text-center border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="category-icon mb-3 display-4">
+              ⚽
+            </div>
+            <h5 class="card-title fw-bold">Deportes</h5>
+            <p class="card-text text-muted">
+              Equipo deportivo y accesorios
+            </p>
+            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
+            <a
+              [routerLink]="['/productos']"
+              [queryParams]="{ categoria: 'Deportes' }"
+              class="btn btn-outline-primary"
+            >
+              Explorar
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

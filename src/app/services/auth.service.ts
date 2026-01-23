@@ -1,6 +1,9 @@
+// src/app/services/auth.service.ts - CORREGIDO
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 export interface Usuario {
   id?: number;
@@ -9,41 +12,50 @@ export interface Usuario {
   rol: 'CLIENTE' | 'VENDEDOR' | 'ADMIN';
   activo: boolean;
   fechaRegistro?: Date;
+  telefono?: string;
+  direccion?: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:8080/api/auth';
-  private currentUserSubject = new BehaviorSubject<Usuario | null>(null);
-  currentUser$ = this.currentUserSubject.asObservable();
+  private apiUrl = 'http://localhost:8080/api';
+  private usuarioSubject = new BehaviorSubject<Usuario | null>(null);
+  public usuario$ = this.usuarioSubject.asObservable();
+  public currentUser$ = this.usuarioSubject.asObservable();
 
-  constructor(private http: HttpClient) {
-    // Cargar usuario desde localStorage al iniciar
-    this.loadStoredUser();
-  }
-
-  private loadStoredUser(): void {
-    const savedUser = localStorage.getItem('tata_usuario');
-    if (savedUser) {
+  constructor(
+    private http: HttpClient,
+    private router: Router
+  ) {
+    const usuarioGuardado = localStorage.getItem('tata_usuario');
+    if (usuarioGuardado) {
       try {
-        const user = JSON.parse(savedUser);
-        this.currentUserSubject.next(user);
+        const user = JSON.parse(usuarioGuardado);
+        this.usuarioSubject.next(user);
       } catch (e) {
-        console.error('Error parsing stored user:', e);
         localStorage.removeItem('tata_usuario');
       }
     }
   }
 
-  // Login simulado (luego se conectará al backend)
-  login(email: string, password: string): Observable<any> {
+  login(credenciales: { email: string, password: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/login`, credenciales).pipe(
+      tap((respuesta: any) => {
+        if (respuesta.token && respuesta.usuario) {
+          localStorage.setItem('tata_token', respuesta.token);
+          localStorage.setItem('tata_usuario', JSON.stringify(respuesta.usuario));
+          this.usuarioSubject.next(respuesta.usuario);
+        }
+      })
+    );
+  }
+
+  loginOld(email: string, password: string): Observable<any> {
     return new Observable(observer => {
       setTimeout(() => {
         let user: Usuario;
-
-        // Simular diferentes usuarios según el email
         if (email === 'vendedor@demo.com') {
           user = {
             id: 2,
@@ -69,56 +81,67 @@ export class AuthService {
             activo: true
           };
         }
-
-        this.setCurrentUser(user);
+        localStorage.setItem('tata_usuario', JSON.stringify(user));
+        this.usuarioSubject.next(user);
         observer.next({ user });
         observer.complete();
       }, 500);
     });
   }
 
-  // Registro simulado
-  registrar(usuario: Usuario): Observable<any> {
-    return new Observable(observer => {
-      setTimeout(() => {
-        const newUser: Usuario = {
-          ...usuario,
-          id: Date.now(),
-          activo: true
-        };
-
-        this.setCurrentUser(newUser);
-        observer.next({ user: newUser });
-        observer.complete();
-      }, 500);
-    });
+  registrar(usuarioData: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/auth/registro`, usuarioData);
   }
 
-  // Guardar sesión
+  logout(): void {
+    localStorage.removeItem('tata_token');
+    localStorage.removeItem('tata_usuario');
+    this.usuarioSubject.next(null);
+    this.router.navigate(['/']);
+  }
+
+  estaAutenticado(): boolean {
+    return !!localStorage.getItem('tata_token') || !!localStorage.getItem('tata_usuario');
+  }
+
+  getUsuarioActual(): Usuario | null {
+    return this.usuarioSubject.value;
+  }
+
+  getCurrentUser(): Usuario | null {
+    return this.getUsuarioActual();
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('tata_token');
+  }
+
+  esCliente(): boolean {
+    const usuario = this.getUsuarioActual();
+    return !!usuario && usuario.rol === 'CLIENTE';
+  }
+
+  esVendedor(): boolean {
+    const usuario = this.getUsuarioActual();
+    return !!usuario && usuario.rol === 'VENDEDOR';
+  }
+
+  esAdmin(): boolean {
+    const usuario = this.getUsuarioActual();
+    return !!usuario && usuario.rol === 'ADMIN';
+  }
+
+  hasRole(role: string): boolean {
+    const user = this.getUsuarioActual();
+    return user ? user.rol === role : false;
+  }
+
+  isAuthenticated(): boolean {
+    return this.estaAutenticado();
+  }
+
   setCurrentUser(user: Usuario): void {
     localStorage.setItem('tata_usuario', JSON.stringify(user));
-    this.currentUserSubject.next(user);
-  }
-
-  // Cerrar sesión
-  logout(): void {
-    localStorage.removeItem('tata_usuario');
-    this.currentUserSubject.next(null);
-  }
-
-  // Obtener usuario actual (sincrónico)
-  getCurrentUser(): Usuario | null {
-    return this.currentUserSubject.value;
-  }
-
-  // Verificar si está autenticado
-  isAuthenticated(): boolean {
-    return this.getCurrentUser() !== null;
-  }
-
-  // Verificar rol
-  hasRole(role: string): boolean {
-    const user = this.getCurrentUser();
-    return user ? user.rol === role : false;
+    this.usuarioSubject.next(user);
   }
 }

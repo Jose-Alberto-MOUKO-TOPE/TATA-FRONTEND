@@ -6,12 +6,12 @@
     </a>
 
     <!-- Botón Hamburguesa -->
-    <button class="navbar-toggler" type="button" (click)="isMenuCollapsed = !isMenuCollapsed">
+    <button class="navbar-toggler" type="button">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <!-- Menú -->
-    <div class="collapse navbar-collapse" [class.show]="!isMenuCollapsed">
+    <div class="collapse navbar-collapse">
       <!-- Navegación -->
       <ul class="navbar-nav me-auto">
         <li class="nav-item">
@@ -19,9 +19,6 @@
         </li>
         <li class="nav-item">
           <a class="nav-link" routerLink="/productos" routerLinkActive="active">Productos</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/categorias" routerLinkActive="active">Categorías</a>
         </li>
 
         @if (usuarioActual?.rol === 'VENDEDOR') {
@@ -65,31 +62,9 @@
 
         <!-- Notificaciones -->
         <div class="nav-item dropdown">
-          <a class="nav-link position-relative" role="button" (click)="toggleNotificaciones()">
+          <a class="nav-link position-relative" role="button">
             <i class="bi bi-bell"></i>
-            @if (notificacionesNoLeidas > 0) {
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                {{ notificacionesNoLeidas }}
-              </span>
-            }
           </a>
-
-          @if (mostrarNotificaciones) {
-            <div class="dropdown-menu dropdown-menu-end show" style="min-width: 300px;">
-              <div class="p-3">
-                <h6 class="mb-2">Notificaciones</h6>
-                @for (notificacion of notificaciones; track notificacion.id) {
-                  <div class="border-bottom py-2">
-                    <div class="d-flex justify-content-between">
-                      <strong>{{ notificacion.titulo }}</strong>
-                      <small>{{ notificacion.fecha | date:'short' }}</small>
-                    </div>
-                    <p class="mb-0 small">{{ notificacion.mensaje }}</p>
-                  </div>
-                }
-              </div>
-            </div>
-          }
         </div>
 
         <!-- Usuario / Login -->
@@ -102,7 +77,7 @@
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" routerLink="/perfil">Mi Perfil</a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-danger" (click)="cerrarSesion()">Cerrar Sesión</a></li>
+              <li><a class="dropdown-item text-danger">Cerrar Sesión</a></li>
             </ul>
           </div>
         } @else {
