@@ -39,9 +39,8 @@ export class ProductosComponent implements OnInit {
   // Para el Punto 5: filtros simplificados
   filtros = {
     busqueda: '',
-    categoria: '',  // Mantenemos solo categoría del Punto 5
-    // Eliminamos minPrecio, maxPrecio, estado
-    // Mantenemos orden pero será simplificado en HTML
+    categoria: '',
+
     orden: 'recientes'
   };
 
