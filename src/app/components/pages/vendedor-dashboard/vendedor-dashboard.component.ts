@@ -1,9 +1,6 @@
-// src/app/pages/vendedor-panel/vendedor-panel.component.ts - VERSIÓN CORREGIDA
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '../../../services/auth.service';
-import { ProductoService } from '../../../services/producto.service';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-vendedor-dashboard',
@@ -13,248 +10,132 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./vendedor-dashboard.component.css']
 })
 export class VendedorDashboardComponent implements OnInit {
-  usuario: any = null;
-  slotsInfo: any[] = [];
-  categorias: string[] = ['Ropa', 'Electrónicos', 'Hogar', 'Deportes', 'Otros'];
+  // Propiedades para slots
+  slotsInfo: any[] = [
+    { categoria: 'Electrónica', disponibles: 7, usados: 3 },
+    { categoria: 'Ropa', disponibles: 7, usados: 8 },
+    { categoria: 'Hogar', disponibles: 7, usados: 5 }
+  ];
 
+  // Formulario
   productoForm: FormGroup;
-  archivoImagen: File | null = null;
-  imagenPreview: string | null = null;
 
-  subiendoImagen = false;
-  creandoProducto = false;
+  // Categorías disponibles
+  categorias: string[] = ['Electrónica', 'Ropa', 'Hogar'];
 
-  mensajeProducto = '';
-  errorProducto = false;
+  // Estado de imagen
+  imagenSeleccionada: File | null = null;
+  imagenPreview: string | ArrayBuffer | null = null;
+  subiendoImagen: boolean = false;
 
-  constructor(
-    private authService: AuthService,
-    private productoService: ProductoService,
-    private fb: FormBuilder
-  ) {
+  // Estado del formulario
+  creandoProducto: boolean = false;
+  mensajeProducto: string = '';
+  errorProducto: boolean = false;
+
+  constructor(private fb: FormBuilder) {
     this.productoForm = this.fb.group({
       nombre: ['', Validators.required],
       descripcion: ['', Validators.required],
-      precio: [0, [Validators.required, Validators.min(0)]],
-      cantidad: [1, [Validators.required, Validators.min(1)]],
+      precio: ['', [Validators.required, Validators.min(1)]],
       categoria: ['', Validators.required],
-      imagenUrl: ['']
+      stock: ['', [Validators.required, Validators.min(1)]],
+      imagen: ['']
     });
   }
 
   ngOnInit(): void {
-    this.usuario = this.authService.getUsuarioActual();
-    this.cargarSlotsInfo();
-
-    // Observar cambios en la categoría para mostrar slots disponibles
-    this.productoForm.get('categoria')?.valueChanges.subscribe(categoria => {
-      if (categoria) {
-        this.verificarSlotsDisponibles(categoria);
-      }
-    });
+    this.cargarSlots();
   }
 
-  cargarSlotsInfo(): void {
-    if (!this.usuario) return;
-
-    // Cargar información de slots para cada categoría
-    this.categorias.forEach(categoria => {
-      this.productoService.obtenerSlotsDisponibles(categoria, this.usuario.id).subscribe({
-        next: (data: any) => {
-          this.slotsInfo.push({
-            categoria: categoria,
-            slotsOcupados: data.slotsOcupados || 0,
-            slotsDisponibles: data.slotsDisponibles || 0,
-            slotsMaximos: data.configuracion?.slotsMaximos || 10
-          });
-        },
-        error: (error) => {
-          console.error('Error cargando slots:', error);
-        }
-      });
-    });
+  cargarSlots(): void {
+    // Simular datos de slots
+    this.slotsInfo = [
+      { categoria: 'Electrónica', disponibles: 7, usados: 3, total: 10 },
+      { categoria: 'Ropa', disponibles: 7, usados: 8, total: 15 },
+      { categoria: 'Hogar', disponibles: 7, usados: 5, total: 12 }
+    ];
   }
 
   getSlotsDisponibles(categoria: string): number {
     const slot = this.slotsInfo.find(s => s.categoria === categoria);
-    return slot ? slot.slotsDisponibles : 0;
+    return slot ? slot.disponibles : 0;
   }
 
   tieneSlotsDisponibles(): boolean {
     const categoria = this.productoForm.get('categoria')?.value;
-    if (!categoria) return true; // Permitir continuar sin seleccionar
-
-    const slotsDisponibles = this.getSlotsDisponibles(categoria);
-    return slotsDisponibles > 0;
+    if (!categoria) return false;
+    return this.getSlotsDisponibles(categoria) > 0;
   }
 
-  verificarSlotsDisponibles(categoria: string): void {
-    const slotsDisponibles = this.getSlotsDisponibles(categoria);
-    if (slotsDisponibles === 0) {
-      this.mensajeProducto = `No tienes slots disponibles en la categoría ${categoria}.`;
-      this.errorProducto = true;
-    } else {
-      this.mensajeProducto = '';
-      this.errorProducto = false;
-    }
-  }
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      this.imagenSeleccionada = input.files[0];
 
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      // Validar tipo de archivo
-      if (!file.type.match('image.*')) {
-        this.mensajeProducto = 'Por favor, selecciona solo archivos de imagen.';
-        this.errorProducto = true;
-        return;
-      }
-
-      // Validar tamaño (10MB)
-      if (file.size > 10 * 1024 * 1024) {
-        this.mensajeProducto = 'La imagen es demasiado grande (máx. 10MB).';
-        this.errorProducto = true;
-        return;
-      }
-
-      this.archivoImagen = file;
-
-      // Crear vista previa
+      // Crear preview
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagenPreview = reader.result as string;
+        this.imagenPreview = reader.result;
       };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(this.imagenSeleccionada);
 
-      // Limpiar URL de imagen si existe
-      this.productoForm.patchValue({ imagenUrl: '' });
+      this.productoForm.patchValue({ imagen: this.imagenSeleccionada });
     }
   }
 
   removerImagen(): void {
-    this.archivoImagen = null;
+    this.imagenSeleccionada = null;
     this.imagenPreview = null;
+    this.productoForm.patchValue({ imagen: null });
   }
 
-  subirImagen(): Promise<string> {
-    return new Promise((resolve, reject) => {
-      if (!this.archivoImagen) {
-        resolve('');
-        return;
-      }
+  crearProducto(): void {
+    if (!this.productoForm.valid) {
+      this.mostrarMensaje('Por favor, completa todos los campos requeridos', true);
+      return;
+    }
 
-      this.subiendoImagen = true;
-
-      const formData = new FormData();
-      formData.append('file', this.archivoImagen);
-
-      this.productoService.subirImagen(formData).subscribe({
-        next: (response: any) => {
-          this.subiendoImagen = false;
-          resolve(response.url);
-        },
-        error: (error) => {
-          this.subiendoImagen = false;
-          reject(error);
-        }
-      });
-    });
-  }
-
-  async crearProducto(): Promise<void> {
-    if (!this.productoForm.valid || !this.usuario) return;
-
-    // Verificar slots disponibles
-    const categoria = this.productoForm.get('categoria')?.value;
     if (!this.tieneSlotsDisponibles()) {
-      this.mensajeProducto = `No tienes slots disponibles en la categoría ${categoria}.`;
-      this.errorProducto = true;
+      this.mostrarMensaje('No tienes slots disponibles para esta categoría', true);
       return;
     }
 
     this.creandoProducto = true;
     this.mensajeProducto = '';
-    this.errorProducto = false;
 
-    try {
-      // 1. Subir imagen si hay archivo
-      let imagenUrl = this.productoForm.get('imagenUrl')?.value;
+    // Simular creación del producto
+    setTimeout(() => {
+      const formData = this.productoForm.value;
+      console.log('Producto creado:', formData);
 
-      if (this.archivoImagen) {
-        imagenUrl = await this.subirImagen();
-
-        // Crear producto CON imagen
-        const productoData = {
-          ...this.productoForm.value,
-          vendedorId: this.usuario.id,
-          imagenUrl: imagenUrl
-        };
-
-        this.productoService.crearProductoConImagen(productoData, this.archivoImagen).subscribe({
-          next: (response) => {
-            this.mensajeProducto = '¡Producto publicado exitosamente!';
-            this.errorProducto = false;
-            this.creandoProducto = false;
-            this.limpiarFormulario();
-
-            // Actualizar slots info
-            this.actualizarSlotsInfo(categoria);
-          },
-          error: (error) => {
-            this.mensajeProducto = 'Error al publicar el producto: ' + (error.error?.message || 'Error desconocido');
-            this.errorProducto = true;
-            this.creandoProducto = false;
-            console.error('Error:', error);
-          }
-        });
-
-      } else {
-        // Crear producto SIN imagen subida (solo URL)
-        const productoData = {
-          ...this.productoForm.value,
-          vendedorId: this.usuario.id,
-          imagenUrl: this.productoForm.get('imagenUrl')?.value || ''
-        };
-
-        this.productoService.crearProducto(productoData).subscribe({
-          next: (response) => {
-            this.mensajeProducto = '¡Producto publicado exitosamente!';
-            this.errorProducto = false;
-            this.creandoProducto = false;
-            this.limpiarFormulario();
-
-            // Actualizar slots info
-            this.actualizarSlotsInfo(categoria);
-          },
-          error: (error) => {
-            this.mensajeProducto = 'Error al publicar el producto: ' + (error.error?.message || 'Error desconocido');
-            this.errorProducto = true;
-            this.creandoProducto = false;
-            console.error('Error:', error);
-          }
-        });
-      }
-
-    } catch (error) {
-      this.mensajeProducto = 'Error al subir la imagen';
-      this.errorProducto = true;
+      this.mostrarMensaje('Producto creado exitosamente', false);
+      this.limpiarFormulario();
+      this.actualizarSlotsUsados(formData.categoria);
       this.creandoProducto = false;
+    }, 2000);
+  }
+
+  actualizarSlotsUsados(categoria: string): void {
+    const slot = this.slotsInfo.find(s => s.categoria === categoria);
+    if (slot && slot.disponibles > 0) {
+      slot.disponibles--;
+      slot.usados++;
     }
   }
 
-  actualizarSlotsInfo(categoria: string): void {
-    // Actualizar slots disponibles para la categoría
-    const slotIndex = this.slotsInfo.findIndex(s => s.categoria === categoria);
-    if (slotIndex !== -1) {
-      this.slotsInfo[slotIndex].slotsOcupados += 1;
-      this.slotsInfo[slotIndex].slotsDisponibles -= 1;
-    }
+  mostrarMensaje(mensaje: string, esError: boolean): void {
+    this.mensajeProducto = mensaje;
+    this.errorProducto = esError;
+
+    setTimeout(() => {
+      this.mensajeProducto = '';
+    }, 5000);
   }
 
   limpiarFormulario(): void {
-    this.productoForm.reset({
-      precio: 0,
-      cantidad: 1
-    });
-    this.removerImagen();
+    this.productoForm.reset();
+    this.imagenSeleccionada = null;
+    this.imagenPreview = null;
   }
 }

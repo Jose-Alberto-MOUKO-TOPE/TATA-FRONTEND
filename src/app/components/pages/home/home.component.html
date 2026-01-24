@@ -47,7 +47,6 @@
             <p class="card-text text-muted">
               Ropa de segunda mano en buen estado
             </p>
-            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
             <a
               [routerLink]="['/productos']"
               [queryParams]="{ categoria: 'Ropa' }"
@@ -70,7 +69,6 @@
             <p class="card-text text-muted">
               Dispositivos electrónicos usados
             </p>
-            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
             <a
               [routerLink]="['/productos']"
               [queryParams]="{ categoria: 'Electrónicos' }"
@@ -93,7 +91,6 @@
             <p class="card-text text-muted">
               Artículos para el hogar
             </p>
-            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
             <a
               [routerLink]="['/productos']"
               [queryParams]="{ categoria: 'Hogar' }"
@@ -116,7 +113,6 @@
             <p class="card-text text-muted">
               Equipo deportivo y accesorios
             </p>
-            <!-- BOTÓN MODIFICADO PARA PUNTO 4 -->
             <a
               [routerLink]="['/productos']"
               [queryParams]="{ categoria: 'Deportes' }"
@@ -158,12 +154,12 @@
                 <span class="h4 text-primary fw-bold">
                   {{ producto.precio | currency:'EUR':'symbol' }}
                 </span>
-                <a
-                  [routerLink]="['/producto', producto.id]"
+                <button
                   class="btn btn-primary"
+                  (click)="verDetalles(producto.id)"
                 >
                   Ver Detalles
-                </a>
+                </button>
               </div>
             </div>
           </div>

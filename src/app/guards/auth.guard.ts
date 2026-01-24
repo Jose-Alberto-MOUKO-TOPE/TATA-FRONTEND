@@ -1,27 +1,19 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, ActivatedRouteSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthGuard implements CanActivate {
+export class AuthGuard {
+  constructor(private authService: AuthService, private router: Router) {}
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
-
-  canActivate(route: ActivatedRouteSnapshot): boolean {
-    const requiereAuth = route.data['requiereAuth'] !== false;
-
-    if (requiereAuth && !this.authService.estaAutenticado()) {
-      this.router.navigate(['/login'], {
-        queryParams: { returnUrl: this.router.url }
-      });
-      return false;
+  canActivate(): boolean {
+    if (this.authService.isAuthenticated()) {
+      return true;
     }
 
-    return true;
+    this.router.navigate(['/login']);
+    return false;
   }
 }

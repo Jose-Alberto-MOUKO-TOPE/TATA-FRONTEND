@@ -6,12 +6,12 @@
     </a>
 
     <!-- Botón Hamburguesa -->
-    <button class="navbar-toggler" type="button">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <!-- Menú -->
-    <div class="collapse navbar-collapse">
+    <div class="collapse navbar-collapse" id="navbarNav">
       <!-- Navegación -->
       <ul class="navbar-nav me-auto">
         <li class="nav-item">
@@ -23,13 +23,13 @@
 
         @if (usuarioActual?.rol === 'VENDEDOR') {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/vendedor/dashboard" routerLinkActive="active">Mi Panel</a>
+            <a class="nav-link" routerLink="/vendedor-dashboard" routerLinkActive="active">Mi Panel</a>
           </li>
         }
 
         @if (usuarioActual?.rol === 'ADMIN') {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">Administración</a>
+            <a class="nav-link" routerLink="/admin-dashboard" routerLinkActive="active">Administración</a>
           </li>
         }
       </ul>
@@ -50,22 +50,32 @@
           </button>
         </div>
 
-        <!-- Carrito -->
-        <a class="nav-link position-relative" routerLink="/carrito">
-          <i class="bi bi-cart3"></i>
-          @if (totalItemsCarrito > 0) {
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-              {{ totalItemsCarrito }}
-            </span>
-          }
-        </a>
+        <!-- Carrito (SOLO CLIENTES) -->
+        @if (shouldShowCartIcon()) {
+          <div class="nav-item">
+            <a (click)="handleCartAccess()" class="nav-link position-relative" role="button" style="cursor: pointer;">
+              <i class="bi bi-cart"></i>
+              @if (totalItemsCarrito > 0) {
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                  {{ totalItemsCarrito }}
+                </span>
+              }
+            </a>
+          </div>
+        }
 
-        <!-- Notificaciones -->
-        <div class="nav-item dropdown">
-          <a class="nav-link position-relative" role="button">
-            <i class="bi bi-bell"></i>
-          </a>
-        </div>
+        <!-- Notificaciones (SOLO AUTENTICADOS) -->
+        @if (shouldShowNotificationsIcon()) {
+          <div class="nav-item dropdown">
+            <a class="nav-link position-relative" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-bell"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="#">Notificación 1</a></li>
+              <li><a class="dropdown-item" href="#">Notificación 2</a></li>
+            </ul>
+          </div>
+        }
 
         <!-- Usuario / Login -->
         @if (usuarioActual) {
@@ -75,9 +85,9 @@
               <i class="bi bi-person-circle"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" routerLink="/perfil">Mi Perfil</a></li>
+              <li><a class="dropdown-item" [routerLink]="getProfileLink()">Mi Perfil</a></li>
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item text-danger">Cerrar Sesión</a></li>
+              <li><a class="dropdown-item text-danger" (click)="onLogout()">Cerrar Sesión</a></li>
             </ul>
           </div>
         } @else {

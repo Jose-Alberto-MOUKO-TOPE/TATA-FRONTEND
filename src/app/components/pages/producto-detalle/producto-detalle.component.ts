@@ -1,63 +1,45 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router'; // AÑADIDO Router
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-producto-detalle',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './producto-detalle.component.html',
   styleUrls: ['./producto-detalle.component.css']
 })
 export class ProductoDetalleComponent implements OnInit {
+  productoId: number = 0;
   producto: any = null;
   error: string = '';
   cantidad: number = 1;
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router, // AÑADIDO
+    private authService: AuthService
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.route.params.subscribe(params => {
-      const id = params['id'];
-      if (id) {
-        this.cargarProducto(id);
-      }
+      this.productoId = +params['id'];
+      this.cargarProducto();
     });
   }
 
-  cargarProducto(id: string): void {
-    setTimeout(() => {
-      this.producto = {
-        id: id,
-        nombre: `Producto ${id} - iPhone 13 Pro`,
-        descripcion: 'Teléfono inteligente en excelente estado. Incluye cargador original y funda de regalo. 256GB de almacenamiento, batería al 95% de capacidad.',
-        precio: 699,
-        categoria: 'Electrónicos',
-        estado: 'DISPONIBLE',
-        vendedor: {
-          nombre: 'Juan Pérez'
-        },
-        imagenes: [
-          'https://via.placeholder.com/600x400/2563eb/ffffff?text=Producto+Frontal'
-        ],
-        fechaPublicacion: new Date('2024-01-15'),
-        stock: 5
-      };
-
-      if (Array.isArray(this.producto.imagenes) && this.producto.imagenes.length > 0) {
-        this.producto.imagenPrincipal = this.producto.imagenes[0];
-      }
-    }, 500);
-  }
-
-  incrementarCantidad(): void {
-    const stock = this.producto?.stock || 5;
-    if (this.cantidad < stock) {
-      this.cantidad++;
-    }
+  cargarProducto(): void {
+    // Datos de ejemplo
+    this.producto = {
+      id: this.productoId,
+      nombre: `Producto ${this.productoId}`,
+      precio: this.productoId * 100,
+      descripcion: `Descripción detallada del producto ${this.productoId}`,
+      categoria: 'Electrónica',
+      stock: 10
+    };
   }
 
   decrementarCantidad(): void {
@@ -66,21 +48,29 @@ export class ProductoDetalleComponent implements OnInit {
     }
   }
 
-  agregarAlCarrito(): void {
-    let carrito = JSON.parse(localStorage.getItem('tata_carrito') || '[]');
-    const itemIndex = carrito.findIndex((item: any) => item.id === this.producto.id);
+  incrementarCantidad(): void {
+    if (this.cantidad < (this.producto?.stock || 10)) {
+      this.cantidad++;
+    }
+  }
 
-    if (itemIndex > -1) {
-      carrito[itemIndex].cantidad += this.cantidad;
-    } else {
-      carrito.push({
-        ...this.producto,
-        cantidad: this.cantidad
-      });
+  agregarAlCarrito(): void {
+    // VERIFICAR AUTENTICACIÓN Y ROL
+    if (!this.authService.isAuthenticated()) {
+      // Redirigir a login
+      this.router.navigate(['/login']); // AHORA SÍ FUNCIONA
+      return;
     }
 
-    localStorage.setItem('tata_carrito', JSON.stringify(carrito));
-    alert(`¡${this.cantidad} ${this.producto.nombre} agregado al carrito!`);
-    window.location.reload();
+    if (this.authService.getUserRole() !== 'CLIENTE') {
+      // No hacer nada si no es cliente
+      return;
+    }
+
+    // Lógica para agregar al carrito
+    console.log('Agregando al carrito:', {
+      producto: this.producto,
+      cantidad: this.cantidad
+    });
   }
 }

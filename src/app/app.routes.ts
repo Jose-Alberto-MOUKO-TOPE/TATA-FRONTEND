@@ -1,43 +1,61 @@
-// src/app/app.routes.ts
 import { Routes } from '@angular/router';
-import { HomeComponent } from './components/pages/home/home.component';
-import { ProductosComponent } from './components/pages/productos/productos.component';
-import { ProductoDetalleComponent } from './components/pages/producto-detalle/producto-detalle.component';
-import { LoginComponent } from './components/pages/login/login.component';
-import { RegistroComponent } from './components/pages/registro/registro.component';
-import { PerfilComponent } from './components/pages/perfil/perfil.component';
-import { CarritoComponent } from './components/pages/carrito/carrito.component';
-import { VendedorDashboardComponent } from './components/pages/vendedor-dashboard/vendedor-dashboard.component';
-import { AdminDashboardComponent} from './components/pages/admin-dashboard/admin-dashboard.component';
 import { AuthGuard } from './guards/auth.guard';
-import { adminGuard } from './guards/admin.guard';
-import { vendedorGuard } from './guards/vendedor.guard';
-
+import { RoleGuard } from './guards/rol.guard';
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  { path: 'productos', component: ProductosComponent },
-  { path: 'producto/:id', component: ProductoDetalleComponent },
-  { path: 'login', component: LoginComponent },
-  { path: 'registro', component: RegistroComponent },
+  { path: '', redirectTo: '/home', pathMatch: 'full' },
+  {
+    path: 'home',
+    loadComponent: () => import('./components/pages/home/home.component').then(m => m.HomeComponent)
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./components/pages/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./components/pages/registro/registro.component').then(m => m.RegistroComponent)
+  },
+
+  // Rutas de perfil según rol
+  {
+    path: 'perfil-cliente/:id',
+    loadComponent: () => import('./components/pages/cliente-dashboard/cliente-dashboard.component').then(m => m.ClienteDashboardComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['CLIENTE'] }
+  },
+  {
+    path: 'perfil-vendedor/:id',
+    loadComponent: () => import('./components/pages/vendedor-dashboard/vendedor-dashboard.component').then(m => m.VendedorDashboardComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['VENDEDOR'] }
+  },
+  {
+    path: 'perfil-admin/:id',
+    loadComponent: () => import('./components/pages/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['ADMIN'] }
+  },
+
+
+
+  // Otras rutas protegidas
   {
     path: 'carrito',
-    component: CarritoComponent,
-    canActivate: [AuthGuard]
+    loadComponent: () => import('./components/pages/carrito/carrito.component').then(m => m.CarritoComponent),
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['CLIENTE'] }
+  },
+
+  // Rutas públicas adicionales (ajusta según tu proyecto)
+  {
+    path: 'productos',
+    loadComponent: () => import('./components/pages/productos/productos.component').then(m => m.ProductosComponent)
   },
   {
-    path: 'perfil',
-    component: PerfilComponent,
-    canActivate: [AuthGuard]
-  },
-  {
-    path: 'vendedor',
-    component: VendedorDashboardComponent,
-    canActivate: [vendedorGuard]
-  },
-  {
-    path: 'admin',
-    component: AdminDashboardComponent,
-    canActivate: [adminGuard]
-  },
-  { path: '**', redirectTo: '' }
+  path: 'producto-detalle/:id',
+  loadComponent: () => import('./components/pages/producto-detalle/producto-detalle.component').then(m => m.ProductoDetalleComponent)
+},
+
+
+  { path: '**', redirectTo: '/home' }
 ];

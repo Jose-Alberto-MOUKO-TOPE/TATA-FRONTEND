@@ -1,69 +1,81 @@
-// src/app/components/pages/login/login.component.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
   email: string = '';
   password: string = '';
-  loading: boolean = false;
   error: string = '';
+  loading: boolean = false;
 
   constructor(
     private authService: AuthService,
     private router: Router
   ) {}
 
-  onSubmit() {
+  onSubmit(): void {
     if (!this.email || !this.password) {
-      this.error = 'Por favor, completa todos los campos';
+      this.error = 'Por favor, ingresa email y contraseña';
       return;
     }
 
-    this.loading = true;
     this.error = '';
+    this.loading = true;
 
+    // Usar el método loginOld que ya tienes en AuthService
     this.authService.loginOld(this.email, this.password).subscribe({
-      next: () => {
+      next: (response: any) => {
         this.loading = false;
-        const user = this.authService.getUsuarioActual();
-        if (user) {
-          if (user.rol === 'ADMIN') {
-            this.router.navigate(['/admin']);
-          } else if (user.rol === 'VENDEDOR') {
-            this.router.navigate(['/vendedor']);
-          } else {
-            this.router.navigate(['/']);
-          }
+
+        if (response.success && response.usuario) {
+          this.redirectByRole(response.usuario.rol, response.usuario.id);
+        } else {
+          this.error = 'Error en la autenticación';
         }
       },
-      error: () => {
+      error: (err) => {
         this.loading = false;
-        this.error = 'Credenciales incorrectas. Usa: cliente@demo.com, vendedor@demo.com o admin@demo.com';
+        this.error = 'Credenciales incorrectas. Por favor, intenta nuevamente.';
+        console.error('Error en login:', err);
       }
     });
   }
 
+  private redirectByRole(rol: string, userId: number): void {
+    switch(rol) {
+      case 'CLIENTE':
+        this.router.navigate(['/cliente-dashboard']);
+        break;
+      case 'VENDEDOR':
+        this.router.navigate(['/vendedor-dashboard']);
+        break;
+      case 'ADMIN':
+        this.router.navigate(['/admin-dashboard']);
+        break;
+      default:
+        this.router.navigate(['/home']);
+    }
+  }
+
+  // BOTONES DEMO FUNCIONALES
   loginAsVendedor(): void {
     this.email = 'vendedor@demo.com';
-    this.password = 'demo123';
+    this.password = 'password123';
     this.onSubmit();
   }
 
   loginAsAdmin(): void {
     this.email = 'admin@demo.com';
-    this.password = 'demo123';
+    this.password = 'password123';
     this.onSubmit();
   }
 }
-
-//NuevoPassword02

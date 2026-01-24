@@ -1,41 +1,75 @@
-// src/app/components/pages/home/home.component.ts - CORREGIDO
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { AuthService, Usuario } from '../../../services/auth.service';
-import { Subscription } from 'rxjs';
+import { RouterModule, Router } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent implements OnInit, OnDestroy {
-  usuarioActual: Usuario | null = null;
-  private userSubscription: Subscription = new Subscription();
-  productosDestacados = [
-    { id: 1, nombre: 'iPhone 13 Pro', precio: 699, categoria: 'Electrónicos', imagen: 'https://via.placeholder.com/300x200/2563eb/ffffff?text=iPhone+13' },
-    { id: 2, nombre: 'Zapatillas Running Nike', precio: 89, categoria: 'Deportes', imagen: 'https://via.placeholder.com/300x200/10b981/ffffff?text=Zapatillas' },
-    { id: 3, nombre: 'Sofá Moderno 3 plazas', precio: 450, categoria: 'Hogar', imagen: 'https://via.placeholder.com/300x200/8b5cf6/ffffff?text=Sofá' }
-  ];
+export class HomeComponent implements OnInit {
+  productosDestacados: any[] = [];
 
-  constructor(public authService: AuthService) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
-  ngOnInit() {
-    this.userSubscription = this.authService.usuario$.subscribe(
-      (user: Usuario | null) => {
-        this.usuarioActual = user;
-      }
-    );
-    this.usuarioActual = this.authService.getUsuarioActual();
+  ngOnInit(): void {
+    this.cargarProductosDestacados();
   }
 
-  ngOnDestroy() {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
+  cargarProductosDestacados(): void {
+    this.productosDestacados = [
+      {
+        id: 1,
+        nombre: 'Laptop Gamer',
+        precio: 1200,
+        imagen: 'https://via.placeholder.com/300x200/2563eb/ffffff?text=Laptop+Gamer',
+        categoria: 'Electrónicos'
+      },
+      {
+        id: 2,
+        nombre: 'Zapatos Deportivos',
+        precio: 80,
+        imagen: 'https://via.placeholder.com/300x200/059669/ffffff?text=Zapatos+Deportivos',
+        categoria: 'Ropa'
+      },
+      {
+        id: 3,
+        nombre: 'Sofá Moderno',
+        precio: 500,
+        imagen: 'https://via.placeholder.com/300x200/7c3aed/ffffff?text=Sofá+Moderno',
+        categoria: 'Hogar'
+      },
+      {
+        id: 4,
+        nombre: 'Smartphone',
+        precio: 700,
+        imagen: 'https://via.placeholder.com/300x200/f59e0b/ffffff?text=Smartphone',
+        categoria: 'Electrónicos'
+      }
+    ];
+  }
+
+  // VER DETALLES FUNCIONAL
+  verDetalles(productoId: number): void {
+    this.router.navigate(['/producto-detalle', productoId]);
+  }
+
+  agregarAlCarrito(producto: any): void {
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login']);
+      return;
     }
+
+    if (!this.authService.esCliente()) {
+      return;
+    }
+
+    console.log('Producto agregado al carrito:', producto);
   }
 }
