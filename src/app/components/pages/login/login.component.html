@@ -45,6 +45,9 @@
           <div class="text-center mt-4">
             <p class="mb-2">Acceso rápido para pruebas:</p>
             <div class="d-grid gap-2">
+              <button class="btn btn-outline-primary" (click)="loginAsCliente()">
+                Cliente Demo
+              </button>
               <button class="btn btn-outline-warning" (click)="loginAsVendedor()">
                 Vendedor Demo
               </button>
@@ -59,7 +62,7 @@
           <div class="text-center">
             <p class="mb-0">
               ¿No tienes cuenta?
-              <a routerLink="./../registro" class="text-decoration-none">Regístrate</a>
+              <a (click)="goToRegister()" class="text-decoration-none" style="cursor: pointer;">Regístrate</a>
             </p>
           </div>
         </div>

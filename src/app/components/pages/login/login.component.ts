@@ -67,6 +67,12 @@ export class LoginComponent {
   }
 
   // BOTONES DEMO FUNCIONALES
+  loginAsCliente(): void {
+    this.email = 'cliente@demo.com';
+    this.password = 'password123';
+    this.onSubmit();
+  }
+
   loginAsVendedor(): void {
     this.email = 'vendedor@demo.com';
     this.password = 'password123';
@@ -77,5 +83,10 @@ export class LoginComponent {
     this.email = 'admin@demo.com';
     this.password = 'password123';
     this.onSubmit();
+  }
+
+  // MÉTODO PARA IR A REGISTRO - AÑADIDO
+  goToRegister(): void {
+    this.router.navigate(['/registro']);
   }
 }

@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, ActivatedRoute } from '@angular/router';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../services/auth.service';
 
 interface Producto {
   id: number;
@@ -26,31 +27,34 @@ export class ProductosComponent implements OnInit {
   productos: Producto[] = [];
   productosFiltrados: Producto[] = [];
 
+  // Estas propiedades deben coincidir con tu template HTML
+  filtros = {
+    busqueda: '',
+    categoria: '',
+    orden: 'recientes'
+  };
+
+  loading = false;
+  totalProductos = 0;
+
   // IMPORTANTE: Los nombres aquí deben coincidir con los del home
   categorias = [
-    { id: 1, nombre: 'Ropa' },           // Cambiado de 'Electrónica'
-    { id: 2, nombre: 'Electrónicos' },   // Cambiado de 'Ropa'
+    { id: 1, nombre: 'Ropa' },
+    { id: 2, nombre: 'Electrónicos' },
     { id: 3, nombre: 'Hogar' },
     { id: 4, nombre: 'Deportes' },
     { id: 5, nombre: 'Libros' },
     { id: 6, nombre: 'Juguetes' }
   ];
 
-  // Para el Punto 5: filtros simplificados
-  filtros = {
-    busqueda: '',
-    categoria: '',
-
-    orden: 'recientes'
-  };
-
   // Para el Punto 4: parámetro de categoría desde home
   categoriaFiltro: string = '';
 
-  loading = false;
-  totalProductos = 0;
-
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   ngOnInit() {
     this.cargarProductos();
@@ -80,7 +84,7 @@ export class ProductosComponent implements OnInit {
   cargarProductos() {
     this.loading = true;
 
-    // Simulación de productos (AJUSTA LAS CATEGORÍAS para coincidir)
+    // Simulación de productos
     setTimeout(() => {
       this.productos = [
         {
@@ -88,7 +92,7 @@ export class ProductosComponent implements OnInit {
           nombre: 'iPhone 13 Pro',
           descripcion: 'Teléfono en excelente estado, 256GB',
           precio: 699,
-          categoria: 'Electrónicos',  // Cambiado de 'Electrónica'
+          categoria: 'Electrónicos',
           estado: 'APROBADO',
           imagenUrl: 'https://via.placeholder.com/300x200/2563eb/ffffff?text=iPhone+13',
           vendedor: 'Juan Pérez',
@@ -121,7 +125,7 @@ export class ProductosComponent implements OnInit {
           nombre: 'Laptop Dell XPS 15',
           descripcion: 'i7, 16GB RAM, 512GB SSD',
           precio: 899,
-          categoria: 'Electrónicos',  // Cambiado de 'Electrónica'
+          categoria: 'Electrónicos',
           estado: 'PENDIENTE',
           imagenUrl: 'https://via.placeholder.com/300x200/3b82f6/ffffff?text=Laptop',
           vendedor: 'Ana Torres',
@@ -149,7 +153,6 @@ export class ProductosComponent implements OnInit {
           vendedor: 'Laura Gómez',
           fecha: new Date('2024-01-10')
         },
-        // AÑADIR MÁS PRODUCTOS DE ROPA para que funcione el filtro
         {
           id: 7,
           nombre: 'Camiseta Nike',
@@ -187,29 +190,11 @@ export class ProductosComponent implements OnInit {
     }, 800);
   }
 
-  // PUNTO 4: Método específico para filtrar por categoría desde home
-  aplicarFiltroCategoria(): void {
-    if (this.categoriaFiltro) {
-      // Filtrar los productos por categoría
-      this.productosFiltrados = this.productos.filter(
-        producto => producto.categoria === this.categoriaFiltro
-      );
-      this.totalProductos = this.productosFiltrados.length;
-
-      // También actualizar el filtro en el formulario
-      this.filtros.categoria = this.categoriaFiltro;
-    } else {
-      // Mostrar todos si no hay filtro
-      this.productosFiltrados = [...this.productos];
-      this.totalProductos = this.productos.length;
-    }
-  }
-
-  // Método de filtros general (para el Punto 5)
-  aplicarFiltros() {
+  // MÉTODO AÑADIDO: para que coincida con tu template
+  aplicarFiltros(): void {
     let filtrados = [...this.productos];
 
-    // Filtrar por búsqueda (Punto 5)
+    // Filtrar por búsqueda
     if (this.filtros.busqueda) {
       const busqueda = this.filtros.busqueda.toLowerCase();
       filtrados = filtrados.filter(p =>
@@ -219,16 +204,14 @@ export class ProductosComponent implements OnInit {
       );
     }
 
-    // Filtrar por categoría (Punto 5)
+    // Filtrar por categoría
     if (this.filtros.categoria) {
       filtrados = filtrados.filter(p =>
         p.categoria === this.filtros.categoria
       );
     }
 
-    // ELIMINADO: Filtros de precio, estado (Punto 5)
-
-    // Ordenar (se mantiene pero se simplificará en HTML)
+    // Ordenar
     switch (this.filtros.orden) {
       case 'precio-asc':
         filtrados.sort((a, b) => a.precio - b.precio);
@@ -255,8 +238,8 @@ export class ProductosComponent implements OnInit {
     }
   }
 
-  // PUNTO 5: Limpiar filtros (solo búsqueda y categoría)
-  limpiarFiltros() {
+  // MÉTODO AÑADIDO: para que coincida con tu template
+  limpiarFiltros(): void {
     this.filtros = {
       busqueda: '',
       categoria: '',
@@ -266,7 +249,41 @@ export class ProductosComponent implements OnInit {
     this.aplicarFiltros();
   }
 
-  agregarAlCarrito(producto: Producto) {
+  // PUNTO 4: Método específico para filtrar por categoría desde home
+  aplicarFiltroCategoria(): void {
+    if (this.categoriaFiltro) {
+      // Filtrar los productos por categoría
+      this.productosFiltrados = this.productos.filter(
+        producto => producto.categoria === this.categoriaFiltro
+      );
+      this.totalProductos = this.productosFiltrados.length;
+
+      // También actualizar el filtro en el formulario
+      this.filtros.categoria = this.categoriaFiltro;
+    } else {
+      // Mostrar todos si no hay filtro
+      this.productosFiltrados = [...this.productos];
+      this.totalProductos = this.productos.length;
+    }
+  }
+
+  // MÉTODO AÑADIDO: para ver detalles del producto
+  verDetalles(productoId: number): void {
+    this.router.navigate(['/producto-detalle', productoId]);
+  }
+
+  agregarAlCarrito(producto: Producto): void {
+    // Verificar si está autenticado
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    // Verificar si es cliente
+    if (!this.authService.esCliente()) {
+      return;
+    }
+
     // Obtener carrito actual
     let carrito = JSON.parse(localStorage.getItem('tata_carrito') || '[]');
 

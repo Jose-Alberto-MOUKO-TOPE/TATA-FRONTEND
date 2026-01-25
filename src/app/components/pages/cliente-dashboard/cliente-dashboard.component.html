@@ -1,40 +1,150 @@
-<div class="perfil-container">
-  <div class="perfil-header">
-    <h1>Perfil del Cliente</h1>
-  </div>
-
-  <div class="perfil-content" *ngIf="perfilData">
-    <div class="perfil-info">
-      <h2>Información Personal</h2>
-      <div class="info-item">
-        <strong>ID:</strong> {{ perfilData.id }}
+<div class="container py-5">
+  <!-- Header -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="fw-bold">Panel del Cliente</h1>
+        <div class="d-flex gap-3">
+          <a routerLink="/productos" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Seguir Comprando
+          </a>
+          <a routerLink="/carrito" class="btn btn-outline-primary">
+            <i class="bi bi-cart me-2"></i>Ver Carrito
+          </a>
+        </div>
       </div>
-      <div class="info-item">
-        <strong>Nombre:</strong> {{ perfilData.nombre }}
-      </div>
-      <div class="info-item">
-        <strong>Email:</strong> {{ perfilData.email }}
-      </div>
-      <div class="info-item">
-        <strong>Rol:</strong> {{ perfilData.rol }}
-      </div>
-      <div class="info-item">
-        <strong>Fecha de Registro:</strong> {{ perfilData.fechaRegistro }}
-      </div>
-    </div>
-
-    <div class="perfil-actions">
-      <h2>Acciones</h2>
-      <button class="btn-primary" routerLink="/carrito">
-        Ver Carrito
-      </button>
-      <button class="btn-secondary" routerLink="/productos">
-        Continuar Comprando
-      </button>
+      <p class="text-muted">Bienvenido de nuevo, {{ usuario?.nombre }}</p>
     </div>
   </div>
 
-  <div class="perfil-content" *ngIf="!perfilData">
-    <p>Cargando información del perfil...</p>
+  <!-- Resumen -->
+  <div class="row mb-5">
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-primary mb-2">
+            <i class="bi bi-cart-check"></i>
+          </div>
+          <h5 class="card-title">Pedidos Activos</h5>
+          <p class="display-6 fw-bold">2</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-success mb-2">
+            <i class="bi bi-coin"></i>
+          </div>
+          <h5 class="card-title">Total Gastado</h5>
+          <p class="display-6 fw-bold">€1,780</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-warning mb-2">
+            <i class="bi bi-star"></i>
+          </div>
+          <h5 class="card-title">Productos Favoritos</h5>
+          <p class="display-6 fw-bold">8</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body text-center">
+          <div class="display-4 text-info mb-2">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <h5 class="card-title">Historial</h5>
+          <p class="display-6 fw-bold">12</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pedidos Recientes -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+          <h5 class="mb-0 fw-bold">Pedidos Recientes</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID Pedido</th>
+                  <th>Fecha</th>
+                  <th>Producto</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (pedido of pedidosRecientes; track pedido.id) {
+                  <tr>
+                    <td>#{{ pedido.id }}</td>
+                    <td>{{ pedido.fecha }}</td>
+                    <td>{{ pedido.producto }}</td>
+                    <td class="fw-bold">€{{ pedido.total }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': pedido.estado === 'Entregado',
+                        'bg-warning': pedido.estado === 'En camino',
+                        'bg-info': pedido.estado === 'Procesando'
+                      }">
+                        {{ pedido.estado }}
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-primary">Detalles</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Productos Recomendados -->
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold">Productos Recomendados para ti</h5>
+        <a routerLink="/productos" class="btn btn-link">Ver todos</a>
+      </div>
+      <div class="row">
+        @for (producto of productosRecomendados; track producto.id) {
+          <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card product-card h-100">
+              <img
+                [src]="producto.imagen"
+                class="card-img-top"
+                [alt]="producto.nombre"
+                style="height: 150px; object-fit: cover;"
+              >
+              <div class="card-body">
+                <h6 class="card-title fw-bold">{{ producto.nombre }}</h6>
+                <p class="card-text text-muted small">{{ producto.categoria }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="h6 text-primary fw-bold">€{{ producto.precio }}</span>
+                  <button class="btn btn-sm btn-primary">
+                    <i class="bi bi-cart-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
   </div>
 </div>
